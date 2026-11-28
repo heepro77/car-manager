@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>차량 관리</title>
+    <meta name="description" content="차량구입·판매 견적서, 취·등록세 계산, 수익 관리, 보유차량 보험·검사·정비까지 한 화면에서 관리하는 앱">
+    <meta name="theme-color" content="#0f2a4a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="차량관리">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icons/icon-192.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <main id="view" class="view" aria-live="polite"></main>
+
+      <nav class="tabbar" aria-label="주요 화면">
+        <a href="#/home" data-tab="home"><span class="tab-icon">🏠</span><span class="tab-label">홈</span></a>
+        <a href="#/stock" data-tab="stock"><span class="tab-icon">🚚</span><span class="tab-label">차량</span></a>
+        <a href="#/deals" data-tab="deals"><span class="tab-icon">💵</span><span class="tab-label">수익</span></a>
+        <a href="#/quotes" data-tab="quotes"><span class="tab-icon">📚</span><span class="tab-label">견적</span></a>
+        <a href="#/settings" data-tab="settings"><span class="tab-icon">⚙️</span><span class="tab-label">설정</span></a>
+      </nav>
+    </div>
+
+    <div id="app-badge"></div>
+    <div id="sync-badge" class="sync-badge" hidden></div>
+    <div id="print-area" aria-hidden="true"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

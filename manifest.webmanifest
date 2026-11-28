@@ -1,0 +1,19 @@
+{
+  "name": "차량 관리",
+  "short_name": "차량관리",
+  "description": "차량구입·판매 견적서, 취·등록세 계산, 수익 관리, 보유차량 보험·검사·정비를 한 화면에서 관리합니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f1f4f9",
+  "theme_color": "#0f2a4a",
+  "categories": ["business", "productivity", "finance"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
