@@ -702,8 +702,12 @@ a {
   font-weight: 800;
   color: var(--navy);
   padding-bottom: 8px;
-  border-bottom: 2px solid var(--red);
+  border-bottom: 2px solid var(--line-strong);
   margin-bottom: 2px;
+}
+
+.form-block.danger-soft .form-block-title {
+  border-bottom-color: var(--red);
 }
 
 .form-block:not(.danger-soft) .form-block-title {
