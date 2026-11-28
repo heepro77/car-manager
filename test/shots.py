@@ -40,7 +40,7 @@ with sync_playwright() as p:
     page.route('**/sw.js', lambda r: r.abort())
 
     def shot(name, full=False):
-        page.evaluate("document.getElementById('sync-badge').style.display = 'none'; document.getElementById('toast').classList.remove('show');")
+        page.evaluate("(document.getElementById('sync-badge')||{remove(){}}).remove(); document.getElementById('toast').classList.remove('show');")
         page.wait_for_timeout(250)
         page.screenshot(path=f'{OUT}/{name}.png', full_page=full)
 
