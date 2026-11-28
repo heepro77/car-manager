@@ -3,9 +3,10 @@
 중고차 매매 업무용 **모바일 웹앱(PWA)**. 차량구입·판매 견적서, 취·등록세 계산, 수익 관리,
 차량 현황(매입·원가·판매·손익), 내 보유차량 보험·검사·정비 관리를 한 화면에서 처리합니다.
 
-- 주소: 저장소를 GitHub Pages로 열면 `https://heepro77.github.io/car-manager/` 에서 실행됩니다.
+- **설치 주소: <https://heepro77.github.io/car-manager/>** (GitHub Pages, `gh-pages` 브랜치 배포)
 - 설치: Android Chrome은 ⋮ → ‘앱 설치’, iPhone Safari는 공유 → ‘홈 화면에 추가’.
   설치하면 주소창 없이 열리고, 인터넷이 없어도 그대로 쓸 수 있습니다.
+- 코드 수정 후 배포: `git push origin main:gh-pages` (main = 원본, gh-pages = 배포본)
 
 ## 화면
 
