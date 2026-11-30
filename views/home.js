@@ -82,6 +82,7 @@ export function render() {
       ${moduleCard({ code: 'D', title: '차량 현황', desc: `매입·판매·손익 종합 관리 (보유 ${sum.total}대)`, href: '#/stock', tone: 'red', icon: '🚚' })}
       ${moduleCard({ code: 'E', title: '차량판매 견적서', desc: '순정차·특장 항목 자유 입력', href: '#/sell', tone: 'orange', icon: '📝' })}
       ${moduleCard({ code: 'F', title: '설정·백업', desc: 'JSON 백업·복원, 엑셀(CSV) 내보내기', href: '#/settings', tone: 'gray', icon: '⚙️' })}
+      ${moduleCard({ code: 'G', title: '채널 관리', desc: `차량별 홍보 채널 ${store.listChannels().length}곳 등록 현황·매물 글`, href: '#/channels', tone: 'blue', icon: '📢' })}
     </div>
 
     <section class="card">

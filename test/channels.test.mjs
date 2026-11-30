@@ -1,0 +1,183 @@
+// channels.test.mjs — 홍보 채널 마스터·게시 상태·매물 글 단위 테스트 (node --test test/channels.test.mjs)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  CHANNEL_SEED,
+  CHANNEL_SEED_VERSION,
+  PROMO_SEED,
+  buildCopyText,
+  migrateChannels,
+  normChannel,
+  normPromo,
+  promoId,
+  sanitizeSns,
+  seedChannels,
+  seedPromotions,
+  statusInfo,
+  summarizeChannels,
+  summarizeVehicle,
+} from '../channels.js';
+import { SEED } from '../seed.js';
+import { SCHEMA_VERSION, exportPayload, seedState } from '../store.js';
+
+test('채널 시드: 14곳, id 중복 없음', () => {
+  assert.equal(CHANNEL_SEED.length, 14);
+  assert.equal(new Set(CHANNEL_SEED.map((c) => c.id)).size, 14);
+  assert.equal(seedChannels().length, 14);
+});
+
+test('채널 시드: 엔카는 밤이쿠 담당, 나머지는 담당이 지정되어 있음', () => {
+  const encar = CHANNEL_SEED.find((c) => c.id === 'c-encar');
+  assert.equal(encar.owner, 'bamiku');
+  for (const c of CHANNEL_SEED) assert.ok(['bamiku', 'kkanji', 'self'].includes(c.owner), c.name);
+});
+
+test('초기 상태: 채널 14곳 + 포터 7건·레인지로버 6건 게시 상태', () => {
+  const state = seedState();
+  assert.equal(state.channels.length, 14);
+  assert.equal(state.promotions.length, 13);
+  assert.equal(state.schemaVersion, SCHEMA_VERSION);
+  assert.equal(state.settings.channelSeedVersion, CHANNEL_SEED_VERSION);
+});
+
+test('차량별 요약: 포터Ⅱ 7/14 완료', () => {
+  const state = seedState();
+  const porter = state.vehicles.find((v) => v.plate === '804저5831');
+  const s = summarizeVehicle(state.promotions, porter.id, state.channels);
+  assert.equal(s.total, 14);
+  assert.equal(s.posted, 7);
+  assert.equal(s.preparing, 0);
+  assert.equal(s.none, 7);
+});
+
+test('차량별 요약: 레인지로버 5/14 완료 + 준비중 1', () => {
+  const state = seedState();
+  const range = state.vehicles.find((v) => v.plate === '53마1003');
+  const s = summarizeVehicle(state.promotions, range.id, state.channels);
+  assert.equal(s.posted, 5);
+  assert.equal(s.preparing, 1);
+  assert.equal(s.none, 8);
+  const encar = s.rows.find((r) => r.channel.id === 'c-encar');
+  assert.equal(encar.status, 'preparing');
+  assert.ok(encar.memo.includes('parial'));
+});
+
+test('채널별 집계: 엔카는 2대 중 1대 게시·1대 준비중', () => {
+  const state = seedState();
+  const live = state.vehicles.filter((v) => v.status === 'on_sale');
+  const rows = summarizeChannels(state.promotions, state.channels, live);
+  const encar = rows.find((r) => r.channel.id === 'c-encar');
+  assert.equal(encar.total, 2);
+  assert.equal(encar.posted, 1);
+  assert.equal(encar.preparing, 1);
+  const youtube = rows.find((r) => r.channel.id === 'c-youtube');
+  assert.equal(youtube.posted, 2);
+});
+
+test('시드에 적힌 게시물 주소가 그대로 들어감', () => {
+  const state = seedState();
+  const porter = state.vehicles.find((v) => v.plate === '804저5831');
+  const encar = state.promotions.find((p) => p.vehicleId === porter.id && p.channelId === 'c-encar');
+  assert.equal(encar.url, 'https://fem.encar.com/cars/detail/43146771');
+  const range = state.vehicles.find((v) => v.plate === '53마1003');
+  const cafe = state.promotions.find((p) => p.vehicleId === range.id && p.channelId === 'c-cafe-bosscam');
+  assert.equal(cafe.url, 'https://cafe.naver.com/bosscam/295');
+});
+
+test('레인지로버 판매가 1,590만 원', () => {
+  const state = seedState();
+  const range = state.vehicles.find((v) => v.plate === '53마1003');
+  assert.equal(range.sale.price, 15900000);
+  assert.ok(range.sale.memo.includes('1,590만 원'));
+});
+
+test('기존 기기 병합: 채널·게시 상태가 채워지고 1,650만 원이 1,590만 원으로 내려감', () => {
+  const legacy = {
+    schemaVersion: 2,
+    settings: { showTrash: false },
+    vehicles: [
+      {
+        id: 'v-53ma1003',
+        plate: '53마1003',
+        model: '랜드로버 레인지로버 스포츠',
+        sale: { date: '2026-11-09', price: 16500000, buyer: '', memo: '14년식 3.0 SDV6 HSE · 13.2만km · 1,650만 원' },
+      },
+      { id: 'v-804jeo5831', plate: '804저5831', model: '현대 포터Ⅱ', sale: { date: '', price: 17500000, buyer: '', memo: '' } },
+    ],
+    records: [],
+    deals: [],
+    quotes: [],
+  };
+  const first = migrateChannels(legacy);
+  assert.equal(first.changed, true);
+  assert.equal(legacy.channels.length, 14);
+  assert.equal(legacy.vehicles[0].sale.price, 15900000);
+  assert.ok(legacy.vehicles[0].sale.memo.includes('1,590만 원'));
+  assert.equal(legacy.promotions.length, 13);
+  assert.equal(legacy.settings.channelSeedVersion, CHANNEL_SEED_VERSION);
+  assert.equal(migrateChannels(legacy).changed, false);
+});
+
+test('기존 기기 병합: 사용자가 고친 게시 상태는 덮어쓰지 않음', () => {
+  const state = seedState();
+  const edited = state.promotions.find((p) => p.channelId === 'c-encar' && p.vehicleId === state.vehicles.find((v) => v.plate === '804저5831').id);
+  edited.memo = '내가 고친 메모';
+  edited.url = 'https://example.com/mine';
+  // 시드 판을 다시 적용해도 고친 값은 그대로
+  state.settings.channelSeedVersion = 0;
+  migrateChannels(state);
+  const again = state.promotions.find((p) => p.id === edited.id);
+  assert.equal(again.memo, '내가 고친 메모');
+  assert.equal(again.url, 'https://example.com/mine');
+  assert.equal(state.promotions.filter((p) => p.channelId === 'c-encar').length, 2);
+});
+
+test('정규화: 알 수 없는 상태는 미등록, id 는 차량+채널로 만듦', () => {
+  const p = normPromo({ vehicleId: 'v-1', channelId: 'c-encar', status: 'weird' });
+  assert.equal(p.status, 'none');
+  assert.equal(p.id, promoId('v-1', 'c-encar'));
+  const c = normChannel({ name: '중고나라', owner: '모름' });
+  assert.equal(c.owner, 'self');
+  assert.equal(c.order, 99);
+});
+
+test('상태 이름', () => {
+  assert.equal(statusInfo('posted').label, '게시완료');
+  assert.equal(statusInfo('preparing').label, '준비중');
+  assert.equal(statusInfo('closed').label, '판매종료');
+  assert.equal(statusInfo('none').label, '미등록');
+});
+
+test('카페·당근 글: 번호·주행·가격·전시장·연락처가 들어감', () => {
+  const porter = seedState().vehicles.find((v) => v.plate === '804저5831');
+  const text = buildCopyText(porter, { kind: 'cafe', venue: '서울 신월동 중고차 매매단지', phone: '010-4827-2228' });
+  assert.ok(text.includes('[판매] 현대 포터Ⅱ 카고 1톤 슈퍼캡 LPG 2025년식'), text);
+  assert.ok(text.includes('차량번호 804저5831'));
+  assert.ok(text.includes('주행 15,186km'));
+  assert.ok(text.includes('판매가 1,750만 원'));
+  assert.ok(text.includes('전시장 서울 신월동 중고차 매매단지'));
+  assert.ok(text.includes('문의 010-4827-2228'));
+});
+
+test('SNS 캡션: 쉼표·느낌표 없음', () => {
+  const range = seedState().vehicles.find((v) => v.plate === '53마1003');
+  const text = buildCopyText(range, { kind: 'sns' });
+  assert.ok(!text.includes(','), text);
+  assert.ok(!text.includes('!'), text);
+  assert.ok(!text.includes('，'));
+  assert.ok(text.includes('1590만원'), text);
+  assert.ok(text.includes('문의 010-4827-2228'));
+  assert.ok(text.includes('#중고차'));
+});
+
+test('SNS 캡션 정리: 쉼표·느낌표·빈 줄 제거', () => {
+  assert.equal(sanitizeSns('가격 1,750만원!\n\n\n문의 010-4827-2228'), '가격 1750만원\n\n문의 010-4827-2228');
+});
+
+test('백업 파일에 채널·게시 상태가 들어감', () => {
+  const payload = exportPayload(seedState());
+  assert.equal(payload.channels.length, CHANNEL_SEED.length);
+  assert.equal(payload.count.promotions, 13);
+  assert.equal(SEED.vehicles.length, 12);
+  assert.equal(PROMO_SEED.length, 13);
+});

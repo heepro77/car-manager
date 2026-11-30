@@ -1,7 +1,7 @@
 // sw.js — 오프라인에서도 앱이 열리도록 화면 파일을 저장해 둡니다.
 // Supabase(서버 통신)는 캐시하지 않고 그때그때 보냅니다.
 
-const CACHE = 'car-manager-v2';
+const CACHE = 'car-manager-v3';
 
 const ASSETS = [
   './',
@@ -14,6 +14,7 @@ const ASSETS = [
   './ui.js',
   './components.js',
   './seed.js',
+  './channels.js',
   './views/home.js',
   './views/buy.js',
   './views/tax.js',
@@ -23,6 +24,7 @@ const ASSETS = [
   './views/sell.js',
   './views/quotes.js',
   './views/records.js',
+  './views/channels.js',
   './views/settings.js',
   './views/forms.js',
   './manifest.webmanifest',

@@ -3,9 +3,21 @@
 // read/write/clear 세 가지만 가진 어댑터를 만들어 넘기면 됩니다.
 
 import { SEED } from './seed.js';
+import {
+  CHANNEL_SEED_VERSION,
+  DEFAULT_COPY,
+  migrateChannels,
+  normChannel,
+  normPromo,
+  promoId,
+  seedChannels,
+  seedPromotions,
+  summarizeChannels,
+  summarizeVehicle,
+} from './channels.js';
 
 export const STORAGE_KEY = 'carmanager.v2';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const CATEGORIES = {
   passenger: { label: '승용·승합' },
@@ -364,14 +376,22 @@ function normQuote(raw = {}) {
 }
 
 export function seedState() {
+  const vehicles = SEED.vehicles.map(normVehicle);
   return {
     schemaVersion: SCHEMA_VERSION,
     seededAt: new Date().toISOString(),
-    settings: { showTrash: false },
-    vehicles: SEED.vehicles.map(normVehicle),
+    settings: {
+      showTrash: false,
+      channelSeedVersion: CHANNEL_SEED_VERSION,
+      copyVenue: DEFAULT_COPY.venue,
+      copyPhone: DEFAULT_COPY.phone,
+    },
+    vehicles,
     records: SEED.records.map(normRecord),
     deals: (SEED.deals || []).map(normDeal),
     quotes: (SEED.quotes || []).map(normQuote),
+    channels: seedChannels(),
+    promotions: seedPromotions(vehicles),
   };
 }
 
@@ -379,11 +399,18 @@ function normalizeState(raw = {}) {
   return {
     schemaVersion: SCHEMA_VERSION,
     seededAt: raw.seededAt || '',
-    settings: { showTrash: false, ...(raw.settings || {}) },
+    settings: {
+      showTrash: false,
+      copyVenue: DEFAULT_COPY.venue,
+      copyPhone: DEFAULT_COPY.phone,
+      ...(raw.settings || {}),
+    },
     vehicles: Array.isArray(raw.vehicles) ? raw.vehicles.map(normVehicle) : [],
     records: Array.isArray(raw.records) ? raw.records.map(normRecord) : [],
     deals: Array.isArray(raw.deals) ? raw.deals.map(normDeal) : [],
     quotes: Array.isArray(raw.quotes) ? raw.quotes.map(normQuote) : [],
+    channels: Array.isArray(raw.channels) ? raw.channels.map(normChannel).filter((c) => c.id) : [],
+    promotions: Array.isArray(raw.promotions) ? raw.promotions.map(normPromo).filter((p) => p.id) : [],
   };
 }
 
@@ -397,12 +424,16 @@ export function exportPayload(state) {
       records: state.records.length,
       deals: state.deals.length,
       quotes: state.quotes.length,
+      channels: (state.channels || []).length,
+      promotions: (state.promotions || []).length,
     },
     settings: state.settings,
     vehicles: state.vehicles,
     records: state.records,
     deals: state.deals,
     quotes: state.quotes,
+    channels: state.channels || [],
+    promotions: state.promotions || [],
   };
 }
 
@@ -461,7 +492,13 @@ export function createStore({ adapter, onChange } = {}) {
     load() {
       const raw = a.read();
       state = raw ? normalizeState(raw) : seedState();
-      if (!raw) a.write(state);
+      if (!raw) {
+        a.write(state);
+        return state;
+      }
+      // 새 채널 시드·가격 변경을 이미 쓰던 기기에도 한 번 합칩니다.
+      const migrated = migrateChannels(state);
+      if (migrated.changed) a.write(state);
       return state;
     },
 
@@ -631,6 +668,77 @@ export function createStore({ adapter, onChange } = {}) {
       persist({ type: 'delete-quote', id });
     },
 
+    /* ---- 홍보 채널 ---- */
+    listChannels() {
+      return state.channels
+        .filter((c) => !c.hidden)
+        .slice()
+        .sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name), 'ko'));
+    },
+
+    getChannel(id) {
+      return state.channels.find((c) => c.id === id) || null;
+    },
+
+    saveChannel(input = {}) {
+      const now = new Date().toISOString();
+      const exists = input.id ? store.getChannel(input.id) : null;
+      const channel = normChannel({
+        ...(exists || {}),
+        ...input,
+        id: exists?.id || input.id || newId('c'),
+        createdAt: exists?.createdAt || now,
+        updatedAt: now,
+      });
+      if (!channel.name) return null;
+      const idx = state.channels.findIndex((c) => c.id === channel.id);
+      if (idx >= 0) state.channels[idx] = channel;
+      else state.channels.push(channel);
+      persist({ type: 'channel', entity: channel });
+      return channel;
+    },
+
+    deleteChannel(id) {
+      state.channels = state.channels.filter((c) => c.id !== id);
+      state.promotions = state.promotions.filter((p) => p.channelId !== id);
+      persist({ type: 'channel-delete', id });
+    },
+
+    /** 차량 한 대의 채널별 상태 줄 + 요약(게시완료·준비중·미등록 수) */
+    promoSummary(vehicleId) {
+      return summarizeVehicle(state.promotions, vehicleId, store.listChannels());
+    },
+
+    /** 채널별로 몇 대가 게시됐는지 */
+    channelSummary() {
+      const live = state.vehicles.filter((v) => v.status !== 'trash' && v.status !== 'sold');
+      return summarizeChannels(state.promotions, store.listChannels(), live);
+    },
+
+    getPromo(vehicleId, channelId) {
+      return state.promotions.find((p) => p.vehicleId === vehicleId && p.channelId === channelId) || null;
+    },
+
+    savePromo(input = {}) {
+      const now = new Date().toISOString();
+      const id = input.id || promoId(input.vehicleId, input.channelId);
+      const promo = normPromo({ ...input, id, updatedAt: now });
+      if (!promo.vehicleId || !promo.channelId) return null;
+      const idx = state.promotions.findIndex((p) => p.id === id);
+      if (idx >= 0) state.promotions[idx] = promo;
+      else state.promotions.push(promo);
+      persist({ type: 'promotion', entity: promo });
+      return promo;
+    },
+
+    /** 매물 글에 넣는 전시장·연락처 */
+    copyDefaults() {
+      return {
+        venue: state.settings.copyVenue || DEFAULT_COPY.venue,
+        phone: state.settings.copyPhone || DEFAULT_COPY.phone,
+      };
+    },
+
     setSetting(key, value) {
       state.settings = { ...state.settings, [key]: value };
       persist({ type: 'settings' });
@@ -668,13 +776,19 @@ export function createStore({ adapter, onChange } = {}) {
         const rids = new Set(state.records.map((r) => r.id));
         const dids = new Set(state.deals.map((d) => d.id));
         const qids = new Set(state.quotes.map((q) => q.id));
+        const cids = new Set(state.channels.map((c) => c.id));
+        const pids = new Set(state.promotions.map((p) => p.id));
         state.vehicles.push(...next.vehicles.filter((v) => !ids.has(v.id)));
         state.records.push(...next.records.filter((r) => !rids.has(r.id)));
         state.deals.push(...next.deals.filter((d) => !dids.has(d.id)));
         state.quotes.push(...next.quotes.filter((q) => !qids.has(q.id)));
+        state.channels.push(...(next.channels || []).filter((c) => !cids.has(c.id)));
+        state.promotions.push(...(next.promotions || []).filter((p) => !pids.has(p.id)));
       } else {
         state = normalizeState({ ...next, seededAt: state.seededAt });
       }
+      // 백업에 채널 정보가 없으면 시드로 채웁니다.
+      migrateChannels(state);
       persist({ type: 'bulk' });
       return state;
     },

@@ -139,6 +139,14 @@ with sync_playwright() as p:
     page.wait_for_timeout(400)
     shot('08-전체-견적-이력')
 
+    # 9. 채널 관리 — 차량별 현황 / 채널 안내
+    page.goto(f'http://127.0.0.1:{PORT}/index.html#/channels', wait_until='networkidle')
+    page.wait_for_timeout(500)
+    shot('09-채널관리-차량별')
+    page.click('[data-ctab="master"]')
+    page.wait_for_timeout(400)
+    shot('10-채널관리-채널안내')
+
     b.close()
 
 httpd.shutdown()

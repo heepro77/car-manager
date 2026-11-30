@@ -12,6 +12,7 @@ import * as vehicle from './views/vehicle.js';
 import * as sell from './views/sell.js';
 import * as quotes from './views/quotes.js';
 import * as records from './views/records.js';
+import * as channels from './views/channels.js';
 import * as settings from './views/settings.js';
 
 const ROUTES = [
@@ -24,10 +25,11 @@ const ROUTES = [
   { path: '/sell', mod: sell },
   { path: '/quotes', mod: quotes },
   { path: '/records', mod: records },
+  { path: '/channels', mod: channels },
   { path: '/settings', mod: settings },
 ];
 
-const NAV = { '/home': 'home', '/stock': 'stock', '/vehicle': 'stock', '/deals': 'deals', '/quotes': 'quotes', '/settings': 'settings' };
+const NAV = { '/home': 'home', '/stock': 'stock', '/vehicle': 'stock', '/deals': 'deals', '/quotes': 'quotes', '/channels': 'channels', '/settings': 'settings' };
 
 function parseHash() {
   const raw = (location.hash || '#/home').replace(/^#/, '');
@@ -143,6 +145,6 @@ else boot();
 store.subscribe((state, change) => {
   if (change?.type === 'remote') {
     const { path } = parseHash();
-    if (path === '/home' || path === '/stock' || path === '/deals' || path === '/records') render(false);
+    if (path === '/home' || path === '/stock' || path === '/deals' || path === '/records' || path === '/channels') render(false);
   }
 });

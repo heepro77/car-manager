@@ -8,14 +8,17 @@ import socketserver
 import sys
 import threading
 import time
+from datetime import date
 
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = os.environ.get('SHOTS', '/workspace/downloads/car-manager')
+SHOTS_CH = os.environ.get('SHOTS_CH', '/workspace/downloads/car-manager-channels')
 PORT = int(os.environ.get('PORT', '8765'))
 
 os.makedirs(SHOTS, exist_ok=True)
+os.makedirs(SHOTS_CH, exist_ok=True)
 
 errors = []
 checks = []
@@ -38,6 +41,17 @@ def serve():
 def check(name, cond, extra=''):
     checks.append((name, bool(cond), extra))
     print(('PASS ' if cond else 'FAIL ') + name + (f' — {extra}' if extra and not cond else ''))
+
+
+def dd(iso):
+    """앱과 같은 D-day 표기 (D-12 / D-DAY / D+3)."""
+    y, m, d = (int(x) for x in iso.split('-'))
+    days = (date(y, m, d) - date.today()).days
+    if days > 0:
+        return f'D-{days}'
+    if days == 0:
+        return 'D-DAY'
+    return f'D+{abs(days)}'
 
 
 def main():
@@ -69,9 +83,11 @@ def main():
         # 1. 홈 대시보드
         check('홈 제목', '차량 관리' in page.inner_text('.hero-title'))
         alert = page.inner_text('.alert-card')
-        check('53마1003 보험 D-12 표시', '53마1003' in alert and 'D-12' in alert, alert[:120])
-        check('79보6455 검사 마감 표시', '79보6455' in alert and 'D-29' in alert, alert[:160])
-        check('모듈 카드 6개', page.locator('.module-card').count() == 6, str(page.locator('.module-card').count()))
+        ins_d = dd('2026-12-11')
+        insp_d = dd('2026-12-28')
+        check(f'53마1003 보험 {ins_d} 표시', '53마1003' in alert and ins_d in alert, alert[:120])
+        check(f'79보6455 검사 마감 {insp_d} 표시', '79보6455' in alert and insp_d in alert, alert[:160])
+        check('모듈 카드 7개', page.locator('.module-card').count() == 7, str(page.locator('.module-card').count()))
         check('전체 견적 이력 버튼', page.locator('.hero-link').inner_text().strip() == '전체 견적 이력')
         page.screenshot(path=f'{SHOTS}/01-홈-대시보드.png')
 
@@ -188,6 +204,125 @@ def main():
         page.goto(f'http://127.0.0.1:{PORT}/index.html#/settings', wait_until='networkidle')
         page.wait_for_timeout(500)
         check('설정 화면', '백업' in page.inner_text('.page-body'))
+
+        # 10. 채널 관리 — 차량별 홍보 현황
+        page.on('dialog', lambda d: d.accept())
+        page.goto(f'http://127.0.0.1:{PORT}/index.html#/channels', wait_until='networkidle')
+        page.wait_for_timeout(500)
+        check('하단 탭에 채널', page.locator('.tabbar a[data-tab="channels"]').count() == 1)
+        check('채널 화면 기본값: 레인지로버 5/14', page.inner_text('.ch-score b') == '5' and page.inner_text('.ch-score span') == '/14', page.inner_text('.ch-score'))
+        check('채널 14곳 줄 표시', page.locator('.ch-item').count() == 14, str(page.locator('.ch-item').count()))
+        encar = page.locator('.ch-item[data-ch="c-encar"]')
+        check('엔카 준비중 + parial 메모', '준비중' in encar.inner_text() and 'parial' in encar.inner_text(), encar.inner_text()[:120])
+        yt_link = page.locator('.ch-item[data-ch="c-youtube"] a.ch-link').first
+        check('쇼츠 링크·새 창', 'youtube.com/shorts/UATOKmtP8FY' in yt_link.get_attribute('href') and yt_link.get_attribute('target') == '_blank')
+        page.screenshot(path=f'{SHOTS_CH}/01-채널관리-레인지로버.png')
+
+        # 포터Ⅱ로 바꾸면 7/14
+        page.locator('[data-vsel]', has_text='804저5831').click()
+        page.wait_for_timeout(300)
+        check('포터Ⅱ 7/14', page.inner_text('.ch-score b') == '7', page.inner_text('.ch-score'))
+        page.screenshot(path=f'{SHOTS_CH}/02-채널관리-포터2.png')
+
+        # 상태 변경: 네이버 블로그 게시완료 → 준비중
+        page.locator('.ch-item[data-ch="c-blog"] [data-edit]').click()
+        page.wait_for_timeout(200)
+        editor = page.locator('.ch-item[data-ch="c-blog"] .ch-editor')
+        check('인라인 수정 열림', editor.is_visible())
+        editor.locator('[data-f="status"]').select_option('preparing')
+        editor.locator('[data-f="date"]').fill('2026-11-30')
+        page.screenshot(path=f'{SHOTS_CH}/03-채널관리-상태수정.png')
+        editor.locator('[data-save]').click()
+        page.wait_for_timeout(400)
+        check('상태 저장 후 6/14', page.inner_text('.ch-score b') == '6', page.inner_text('.ch-score'))
+        row = page.locator('.ch-item[data-ch="c-blog"]').inner_text()
+        check('블로그 줄이 준비중', '준비중' in row and '2026.11.30' in row, row[:150])
+
+        # 게시물 URL 등록: 중고 캠핑카 마켓(주소 없음) → 주소 추가
+        page.locator('.ch-item[data-ch="c-cafe-bosscam"] [data-edit]').click()
+        page.wait_for_timeout(200)
+        ed = page.locator('.ch-item[data-ch="c-cafe-bosscam"] .ch-editor')
+        ed.locator('[data-f="url"]').fill('https://cafe.naver.com/bosscam/300')
+        ed.locator('[data-f="memo"]').fill('포터Ⅱ 매물 글')
+        ed.locator('[data-save]').click()
+        page.wait_for_timeout(400)
+        link = page.locator('.ch-item[data-ch="c-cafe-bosscam"] a.ch-link').first
+        check('게시물 주소 저장', 'cafe.naver.com/bosscam/300' in link.get_attribute('href'))
+
+        # 새로고침 후에도 유지(localStorage)
+        page.reload(wait_until='networkidle')
+        page.wait_for_timeout(500)
+        page.locator('[data-vsel]', has_text='804저5831').click()
+        page.wait_for_timeout(300)
+        check(
+            '새로고침 후 상태 유지',
+            page.inner_text('.ch-score b') == '6' and page.locator('.ch-item[data-ch="c-cafe-bosscam"] a.ch-link').count() == 1,
+            page.inner_text('.ch-score'),
+        )
+        page.screenshot(path=f'{SHOTS_CH}/04-채널관리-저장후.png')
+
+        # 매물 글 복사 — SNS 캡션에는 쉼표·느낌표가 없다
+        page.locator('[data-copy="sns"]').click()
+        page.wait_for_timeout(400)
+        sns = page.input_value('#copy-text')
+        check('SNS 캡션: 쉼표·느낌표 없음', ',' not in sns and '!' not in sns, sns[:80])
+        check('SNS 캡션: 차량·가격·연락처', '1750만원' in sns and '010-4827-2228' in sns, sns[:120])
+        page.screenshot(path=f'{SHOTS_CH}/05-채널관리-SNS캡션.png')
+        page.locator('[data-sheet-close]').first.click()
+        page.wait_for_timeout(250)
+
+        page.locator('[data-copy="cafe"]').click()
+        page.wait_for_timeout(400)
+        cafe = page.input_value('#copy-text')
+        check('카페 글: 전시장·가격', '서울 신월동 중고차 매매단지' in cafe and '1,750만 원' in cafe, cafe[:120])
+        page.screenshot(path=f'{SHOTS_CH}/06-채널관리-카페글.png')
+        page.locator('[data-sheet-close]').first.click()
+        page.wait_for_timeout(250)
+
+        # 11. 채널 안내(마스터) — 14곳 목록과 담당
+        page.click('[data-ctab="master"]')
+        page.wait_for_timeout(300)
+        check('채널 안내 14곳', page.locator('.ch-master-item').count() == 14, str(page.locator('.ch-master-item').count()))
+        master = page.inner_text('.page-body')
+        check('채널 안내: 엔카 담당 밤이쿠', '엔카' in master and '밤이쿠' in master)
+        check('채널 안내: 등업·보배드림 규칙', '등업' in master and '보배드림' in master)
+        page.screenshot(path=f'{SHOTS_CH}/07-채널안내.png')
+
+        # 채널 추가·삭제
+        page.click('[data-add-channel]')
+        page.wait_for_timeout(300)
+        page.fill('#channel-form [name="name"]', '중고나라')
+        page.fill('#channel-form [name="url"]', 'https://cafe.naver.com/jungonara')
+        page.fill('#channel-form [name="rules"]', '거래 게시판 규칙 확인')
+        page.click('button[form="channel-form"]')
+        page.wait_for_timeout(400)
+        check('채널 추가 15곳', page.locator('.ch-master-item').count() == 15, str(page.locator('.ch-master-item').count()))
+        page.locator('.ch-master-item', has_text='중고나라').locator('[data-edit-channel]').click()
+        page.wait_for_timeout(300)
+        page.click('[data-del-channel]')
+        page.wait_for_timeout(400)
+        check('채널 삭제 14곳', page.locator('.ch-master-item').count() == 14, str(page.locator('.ch-master-item').count()))
+
+        # 이전 버전(localStorage v2) 기기: 앱을 열면 채널 시드와 1,590만 원이 합쳐진다
+        page.evaluate(
+            """() => {
+              const raw = JSON.parse(localStorage.getItem('carmanager.v2'));
+              delete raw.channels;
+              delete raw.promotions;
+              if (raw.settings) delete raw.settings.channelSeedVersion;
+              raw.schemaVersion = 2;
+              const v = raw.vehicles.find((x) => x.plate === '53마1003');
+              if (v) { v.sale.price = 16500000; v.sale.memo = '1,650만 원'; }
+              localStorage.setItem('carmanager.v2', JSON.stringify(raw));
+            }"""
+        )
+        page.reload(wait_until='networkidle')
+        page.wait_for_selector('.ch-item', timeout=8000)
+        page.wait_for_timeout(300)
+        check('이전 기기 병합: 채널 14곳', page.locator('.ch-item').count() == 14, str(page.locator('.ch-item').count()))
+        check('이전 기기 병합: 레인지로버 1,590만 원', '1,590만 원' in page.inner_text('.ch-sum-model'), page.inner_text('.ch-sum-model'))
+        migrated = page.evaluate("() => { const s = JSON.parse(localStorage.getItem('carmanager.v2')); return { v: s.settings.channelSeedVersion, p: s.promotions.length, price: s.vehicles.find((x) => x.plate === '53마1003').sale.price }; }")
+        check('이전 기기 병합: 시드 판·게시 상태 저장', migrated['v'] == 1 and migrated['p'] == 13 and migrated['price'] == 15900000, str(migrated))
 
         # 콘솔 오류 확인 (Supabase 네트워크 실패는 제외)
         real = [e for e in errors if 'supabase' not in e.lower() and 'Failed to load resource' not in e]

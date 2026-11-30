@@ -7,7 +7,7 @@ import { toCSV } from '../calc.js';
 import { pageHead } from '../components.js';
 import { exportCSV } from './stock.js';
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 
 function syncLabel(s) {
   if (s.state === 'ok') return { text: '동기화됨', tone: 'ok' };
@@ -25,6 +25,8 @@ export function render() {
     records: store.state.records.length,
     deals: store.state.deals.length,
     quotes: store.state.quotes.length,
+    channels: store.state.channels.length,
+    promotions: store.state.promotions.length,
   };
 
   return `${pageHead({
@@ -55,6 +57,8 @@ export function render() {
         <div class="kv-row"><span class="kv-label">정비 기록</span><span class="kv-value">${counts.records}건</span></div>
         <div class="kv-row"><span class="kv-label">거래</span><span class="kv-value">${counts.deals}건</span></div>
         <div class="kv-row"><span class="kv-label">견적</span><span class="kv-value">${counts.quotes}건</span></div>
+        <div class="kv-row"><span class="kv-label">홍보 채널</span><span class="kv-value">${counts.channels}곳</span></div>
+        <div class="kv-row"><span class="kv-label">게시 상태</span><span class="kv-value">${counts.promotions}건</span></div>
       </div>
       <div class="btn-row">
         <button class="btn" data-act="backup">JSON 백업 저장</button>
