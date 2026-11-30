@@ -32,31 +32,31 @@ test('채널 시드: 엔카는 밤이쿠 담당, 나머지는 담당이 지정�
   for (const c of CHANNEL_SEED) assert.ok(['bamiku', 'kkanji', 'self'].includes(c.owner), c.name);
 });
 
-test('초기 상태: 채널 14곳 + 포터 7건·레인지로버 6건 게시 상태', () => {
+test('초기 상태: 채널 14곳 + 포터 8건·레인지로버 7건 게시 상태', () => {
   const state = seedState();
   assert.equal(state.channels.length, 14);
-  assert.equal(state.promotions.length, 13);
+  assert.equal(state.promotions.length, 15);
   assert.equal(state.schemaVersion, SCHEMA_VERSION);
   assert.equal(state.settings.channelSeedVersion, CHANNEL_SEED_VERSION);
 });
 
-test('차량별 요약: 포터Ⅱ 7/14 완료', () => {
+test('차량별 요약: 포터Ⅱ 8/14 완료', () => {
   const state = seedState();
   const porter = state.vehicles.find((v) => v.plate === '804저5831');
   const s = summarizeVehicle(state.promotions, porter.id, state.channels);
   assert.equal(s.total, 14);
-  assert.equal(s.posted, 7);
+  assert.equal(s.posted, 8);
   assert.equal(s.preparing, 0);
-  assert.equal(s.none, 7);
+  assert.equal(s.none, 6);
 });
 
-test('차량별 요약: 레인지로버 5/14 완료 + 준비중 1', () => {
+test('차량별 요약: 레인지로버 6/14 완료 + 준비중 1', () => {
   const state = seedState();
   const range = state.vehicles.find((v) => v.plate === '53마1003');
   const s = summarizeVehicle(state.promotions, range.id, state.channels);
-  assert.equal(s.posted, 5);
+  assert.equal(s.posted, 6);
   assert.equal(s.preparing, 1);
-  assert.equal(s.none, 8);
+  assert.equal(s.none, 7);
   const encar = s.rows.find((r) => r.channel.id === 'c-encar');
   assert.equal(encar.status, 'preparing');
   assert.ok(encar.memo.includes('parial'));
@@ -72,6 +72,8 @@ test('채널별 집계: 엔카는 2대 중 1대 게시·1대 준비중', () => {
   assert.equal(encar.preparing, 1);
   const youtube = rows.find((r) => r.channel.id === 'c-youtube');
   assert.equal(youtube.posted, 2);
+  const coed2 = rows.find((r) => r.channel.id === 'c-cafe-coed2');
+  assert.equal(coed2.posted, 2);
 });
 
 test('시드에 적힌 게시물 주소가 그대로 들어감', () => {
@@ -82,6 +84,9 @@ test('시드에 적힌 게시물 주소가 그대로 들어감', () => {
   const range = state.vehicles.find((v) => v.plate === '53마1003');
   const cafe = state.promotions.find((p) => p.vehicleId === range.id && p.channelId === 'c-cafe-bosscam');
   assert.equal(cafe.url, 'https://cafe.naver.com/bosscam/295');
+  const coed2 = state.promotions.find((p) => p.vehicleId === porter.id && p.channelId === 'c-cafe-coed2');
+  assert.equal(coed2.url, 'https://cafe.naver.com/coed2/3516017');
+  assert.equal(coed2.status, 'posted');
 });
 
 test('레인지로버 판매가 1,590만 원', () => {
@@ -113,7 +118,7 @@ test('기존 기기 병합: 채널·게시 상태가 채워지고 1,650만 원�
   assert.equal(legacy.channels.length, 14);
   assert.equal(legacy.vehicles[0].sale.price, 15900000);
   assert.ok(legacy.vehicles[0].sale.memo.includes('1,590만 원'));
-  assert.equal(legacy.promotions.length, 13);
+  assert.equal(legacy.promotions.length, 15);
   assert.equal(legacy.settings.channelSeedVersion, CHANNEL_SEED_VERSION);
   assert.equal(migrateChannels(legacy).changed, false);
 });
@@ -177,7 +182,7 @@ test('SNS 캡션 정리: 쉼표·느낌표·빈 줄 제거', () => {
 test('백업 파일에 채널·게시 상태가 들어감', () => {
   const payload = exportPayload(seedState());
   assert.equal(payload.channels.length, CHANNEL_SEED.length);
-  assert.equal(payload.count.promotions, 13);
+  assert.equal(payload.count.promotions, 15);
   assert.equal(SEED.vehicles.length, 12);
-  assert.equal(PROMO_SEED.length, 13);
+  assert.equal(PROMO_SEED.length, 15);
 });

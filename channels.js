@@ -2,7 +2,7 @@
 // 화면(views/channels.js)과 저장소(store.js)가 함께 쓰는 순수 모듈입니다. DOM을 쓰지 않습니다.
 
 /** 채널 시드 판. 이 값이 state.settings.channelSeedVersion 보다 크면 앱이 새 채널·게시 상태를 합칩니다. */
-export const CHANNEL_SEED_VERSION = 1;
+export const CHANNEL_SEED_VERSION = 2;
 
 export const CHANNEL_STATUS = {
   none: { label: '미등록', tone: 'gray' },
@@ -164,6 +164,7 @@ export const PROMO_SEED = [
   { plate: '804저5831', channelId: 'c-blog', status: 'posted', url: 'https://blog.naver.com/heepro00/224495762033', date: '', memo: '' },
   { plate: '804저5831', channelId: 'c-clip', status: 'posted', url: 'https://naver.me/xZKiCtjL', date: '', memo: '' },
   { plate: '804저5831', channelId: 'c-cafe-bosscam', status: 'posted', url: '', date: '', memo: '중고 캠핑카 마켓 게시' },
+  { plate: '804저5831', channelId: 'c-cafe-coed2', status: 'posted', url: 'https://cafe.naver.com/coed2/3516017', date: '', memo: '띠띠빵빵 게시' },
   { plate: '804저5831', channelId: 'c-tiktok', status: 'posted', url: 'https://www.tiktok.com/@heepro1234/video/7713776559823392006', date: '', memo: '' },
   // 레인지로버 스포츠 53마1003 (1,590만 원)
   { plate: '53마1003', channelId: 'c-encar', status: 'preparing', url: '', date: '', memo: 'parial 계정으로 진행 중' },
@@ -171,6 +172,7 @@ export const PROMO_SEED = [
   { plate: '53마1003', channelId: 'c-blog', status: 'posted', url: 'https://blog.naver.com/heepro00/224496566335', date: '', memo: '' },
   { plate: '53마1003', channelId: 'c-clip', status: 'posted', url: 'https://naver.me/xeFZiXwN', date: '', memo: '' },
   { plate: '53마1003', channelId: 'c-cafe-bosscam', status: 'posted', url: 'https://cafe.naver.com/bosscam/295', date: '', memo: '' },
+  { plate: '53마1003', channelId: 'c-cafe-coed2', status: 'posted', url: 'https://cafe.naver.com/coed2/3516026', date: '', memo: '띠띠빵빵 게시' },
   { plate: '53마1003', channelId: 'c-tiktok', status: 'posted', url: 'https://www.tiktok.com/@heepro1234/video/7713776035963129109', date: '', memo: '' },
 ];
 

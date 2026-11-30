@@ -210,7 +210,7 @@ def main():
         page.goto(f'http://127.0.0.1:{PORT}/index.html#/channels', wait_until='networkidle')
         page.wait_for_timeout(500)
         check('하단 탭에 채널', page.locator('.tabbar a[data-tab="channels"]').count() == 1)
-        check('채널 화면 기본값: 레인지로버 5/14', page.inner_text('.ch-score b') == '5' and page.inner_text('.ch-score span') == '/14', page.inner_text('.ch-score'))
+        check('채널 화면 기본값: 레인지로버 6/14', page.inner_text('.ch-score b') == '6' and page.inner_text('.ch-score span') == '/14', page.inner_text('.ch-score'))
         check('채널 14곳 줄 표시', page.locator('.ch-item').count() == 14, str(page.locator('.ch-item').count()))
         encar = page.locator('.ch-item[data-ch="c-encar"]')
         check('엔카 준비중 + parial 메모', '준비중' in encar.inner_text() and 'parial' in encar.inner_text(), encar.inner_text()[:120])
@@ -218,10 +218,10 @@ def main():
         check('쇼츠 링크·새 창', 'youtube.com/shorts/UATOKmtP8FY' in yt_link.get_attribute('href') and yt_link.get_attribute('target') == '_blank')
         page.screenshot(path=f'{SHOTS_CH}/01-채널관리-레인지로버.png')
 
-        # 포터Ⅱ로 바꾸면 7/14
+        # 포터Ⅱ로 바꾸면 8/14
         page.locator('[data-vsel]', has_text='804저5831').click()
         page.wait_for_timeout(300)
-        check('포터Ⅱ 7/14', page.inner_text('.ch-score b') == '7', page.inner_text('.ch-score'))
+        check('포터Ⅱ 8/14', page.inner_text('.ch-score b') == '8', page.inner_text('.ch-score'))
         page.screenshot(path=f'{SHOTS_CH}/02-채널관리-포터2.png')
 
         # 상태 변경: 네이버 블로그 게시완료 → 준비중
@@ -234,7 +234,7 @@ def main():
         page.screenshot(path=f'{SHOTS_CH}/03-채널관리-상태수정.png')
         editor.locator('[data-save]').click()
         page.wait_for_timeout(400)
-        check('상태 저장 후 6/14', page.inner_text('.ch-score b') == '6', page.inner_text('.ch-score'))
+        check('상태 저장 후 7/14', page.inner_text('.ch-score b') == '7', page.inner_text('.ch-score'))
         row = page.locator('.ch-item[data-ch="c-blog"]').inner_text()
         check('블로그 줄이 준비중', '준비중' in row and '2026.11.30' in row, row[:150])
 
@@ -256,7 +256,7 @@ def main():
         page.wait_for_timeout(300)
         check(
             '새로고침 후 상태 유지',
-            page.inner_text('.ch-score b') == '6' and page.locator('.ch-item[data-ch="c-cafe-bosscam"] a.ch-link').count() == 1,
+            page.inner_text('.ch-score b') == '7' and page.locator('.ch-item[data-ch="c-cafe-bosscam"] a.ch-link').count() == 1,
             page.inner_text('.ch-score'),
         )
         page.screenshot(path=f'{SHOTS_CH}/04-채널관리-저장후.png')
@@ -322,7 +322,7 @@ def main():
         check('이전 기기 병합: 채널 14곳', page.locator('.ch-item').count() == 14, str(page.locator('.ch-item').count()))
         check('이전 기기 병합: 레인지로버 1,590만 원', '1,590만 원' in page.inner_text('.ch-sum-model'), page.inner_text('.ch-sum-model'))
         migrated = page.evaluate("() => { const s = JSON.parse(localStorage.getItem('carmanager.v2')); return { v: s.settings.channelSeedVersion, p: s.promotions.length, price: s.vehicles.find((x) => x.plate === '53마1003').sale.price }; }")
-        check('이전 기기 병합: 시드 판·게시 상태 저장', migrated['v'] == 1 and migrated['p'] == 13 and migrated['price'] == 15900000, str(migrated))
+        check('이전 기기 병합: 시드 판·게시 상태 저장', migrated['v'] == 2 and migrated['p'] == 15 and migrated['price'] == 15900000, str(migrated))
 
         # 콘솔 오류 확인 (Supabase 네트워크 실패는 제외)
         real = [e for e in errors if 'supabase' not in e.lower() and 'Failed to load resource' not in e]
