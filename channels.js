@@ -2,7 +2,7 @@
 // 화면(views/channels.js)과 저장소(store.js)가 함께 쓰는 순수 모듈입니다. DOM을 쓰지 않습니다.
 
 /** 채널 시드 판. 이 값이 state.settings.channelSeedVersion 보다 크면 앱이 새 채널·게시 상태를 합칩니다. */
-export const CHANNEL_SEED_VERSION = 2;
+export const CHANNEL_SEED_VERSION = 3;
 
 export const CHANNEL_STATUS = {
   none: { label: '미등록', tone: 'gray' },
@@ -103,9 +103,9 @@ export const CHANNEL_SEED = [
     id: 'c-instagram',
     name: '인스타그램',
     url: 'https://www.instagram.com/heepro1234',
-    account: 'heepro1234',
+    account: '2222camping',
     owner: 'kkanji',
-    rules: '캡션에 쉼표·느낌표를 쓰지 않습니다. 캡차 재인증이 남아 있습니다.',
+    rules: '릴스로 올립니다. 캡션에 쉼표·느낌표를 쓰지 않습니다. 계정 2222camping(표시명 중고캠핑카마켓).',
     order: 9,
   },
   {
@@ -174,6 +174,14 @@ export const PROMO_SEED = [
   { plate: '53마1003', channelId: 'c-cafe-bosscam', status: 'posted', url: 'https://cafe.naver.com/bosscam/295', date: '', memo: '' },
   { plate: '53마1003', channelId: 'c-cafe-coed2', status: 'posted', url: 'https://cafe.naver.com/coed2/3516026', date: '', memo: '띠띠빵빵 게시' },
   { plate: '53마1003', channelId: 'c-tiktok', status: 'posted', url: 'https://www.tiktok.com/@heepro1234/video/7713776035963129109', date: '', memo: '' },
+  // 포터Ⅱ 91더4616 (490만 원) — 2026-12-02 홍보 등록
+  { plate: '91더4616', channelId: 'c-youtube', status: 'preparing', url: '', date: '', memo: '유튜브 본인 인증 필요 — 업로드 전 계정 인증 대기' },
+  { plate: '91더4616', channelId: 'c-blog', status: 'posted', url: 'https://blog.naver.com/heepro00/224500850773', date: '2026-12-02', memo: '' },
+  { plate: '91더4616', channelId: 'c-clip', status: 'posted', url: 'https://naver.me/FvTDbpzU', date: '2026-12-02', memo: '' },
+  { plate: '91더4616', channelId: 'c-cafe-bosscam', status: 'posted', url: 'https://cafe.naver.com/bosscam/296', date: '2026-12-02', memo: '중고 캠핑카 마켓 게시' },
+  { plate: '91더4616', channelId: 'c-cafe-coed2', status: 'posted', url: 'https://cafe.naver.com/coed2/3517397', date: '2026-12-02', memo: '띠띠빵빵 게시' },
+  { plate: '91더4616', channelId: 'c-tiktok', status: 'posted', url: 'https://www.tiktok.com/@heepro1234/video/7714505965655117076', date: '2026-12-02', memo: '' },
+  { plate: '91더4616', channelId: 'c-instagram', status: 'posted', url: 'https://www.instagram.com/p/DgbUyinBamY/', date: '2026-12-02', memo: '' },
 ];
 
 /* ---------- 정규화 ---------- */

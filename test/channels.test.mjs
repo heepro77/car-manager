@@ -32,10 +32,10 @@ test('채널 시드: 엔카는 밤이쿠 담당, 나머지는 담당이 지정�
   for (const c of CHANNEL_SEED) assert.ok(['bamiku', 'kkanji', 'self'].includes(c.owner), c.name);
 });
 
-test('초기 상태: 채널 14곳 + 포터 8건·레인지로버 7건 게시 상태', () => {
+test('초기 상태: 채널 14곳 + 포터 8건·레인지로버 7건·91더4616 7건 게시 상태', () => {
   const state = seedState();
   assert.equal(state.channels.length, 14);
-  assert.equal(state.promotions.length, 15);
+  assert.equal(state.promotions.length, 22);
   assert.equal(state.schemaVersion, SCHEMA_VERSION);
   assert.equal(state.settings.channelSeedVersion, CHANNEL_SEED_VERSION);
 });
@@ -62,18 +62,47 @@ test('차량별 요약: 레인지로버 6/14 완료 + 준비중 1', () => {
   assert.ok(encar.memo.includes('parial'));
 });
 
-test('채널별 집계: 엔카는 2대 중 1대 게시·1대 준비중', () => {
+test('차량별 요약: 91더4616 포터Ⅱ 6/14 완료 + 준비중 1', () => {
+  const state = seedState();
+  const newcar = state.vehicles.find((v) => v.plate === '91더4616');
+  assert.ok(newcar, '91더4616 시드 차량');
+  assert.equal(newcar.status, 'on_sale');
+  assert.equal(newcar.sale.price, 4900000);
+  const s = summarizeVehicle(state.promotions, newcar.id, state.channels);
+  assert.equal(s.total, 14);
+  assert.equal(s.posted, 6);
+  assert.equal(s.preparing, 1);
+  assert.equal(s.none, 7);
+  const blog = s.rows.find((r) => r.channel.id === 'c-blog');
+  assert.equal(blog.url, 'https://blog.naver.com/heepro00/224500850773');
+  const insta = s.rows.find((r) => r.channel.id === 'c-instagram');
+  assert.equal(insta.url, 'https://www.instagram.com/p/DgbUyinBamY/');
+  const tiktok = s.rows.find((r) => r.channel.id === 'c-tiktok');
+  assert.equal(tiktok.url, 'https://www.tiktok.com/@heepro1234/video/7714505965655117076');
+  const clip = s.rows.find((r) => r.channel.id === 'c-clip');
+  assert.equal(clip.url, 'https://naver.me/FvTDbpzU');
+  const coed2 = s.rows.find((r) => r.channel.id === 'c-cafe-coed2');
+  assert.equal(coed2.url, 'https://cafe.naver.com/coed2/3517397');
+  const bosscam = s.rows.find((r) => r.channel.id === 'c-cafe-bosscam');
+  assert.equal(bosscam.url, 'https://cafe.naver.com/bosscam/296');
+  const youtube = s.rows.find((r) => r.channel.id === 'c-youtube');
+  assert.equal(youtube.status, 'preparing');
+});
+
+test('채널별 집계: 엔카는 3대 중 1대 게시·1대 준비중', () => {
   const state = seedState();
   const live = state.vehicles.filter((v) => v.status === 'on_sale');
   const rows = summarizeChannels(state.promotions, state.channels, live);
   const encar = rows.find((r) => r.channel.id === 'c-encar');
-  assert.equal(encar.total, 2);
+  assert.equal(encar.total, 3);
   assert.equal(encar.posted, 1);
   assert.equal(encar.preparing, 1);
   const youtube = rows.find((r) => r.channel.id === 'c-youtube');
   assert.equal(youtube.posted, 2);
   const coed2 = rows.find((r) => r.channel.id === 'c-cafe-coed2');
-  assert.equal(coed2.posted, 2);
+  assert.equal(coed2.posted, 3);
+  const instagram = rows.find((r) => r.channel.id === 'c-instagram');
+  assert.equal(instagram.posted, 1);
 });
 
 test('시드에 적힌 게시물 주소가 그대로 들어감', () => {
@@ -118,7 +147,7 @@ test('기존 기기 병합: 채널·게시 상태가 채워지고 1,650만 원�
   assert.equal(legacy.channels.length, 14);
   assert.equal(legacy.vehicles[0].sale.price, 15900000);
   assert.ok(legacy.vehicles[0].sale.memo.includes('1,590만 원'));
-  assert.equal(legacy.promotions.length, 15);
+  assert.equal(legacy.promotions.length, 22);
   assert.equal(legacy.settings.channelSeedVersion, CHANNEL_SEED_VERSION);
   assert.equal(migrateChannels(legacy).changed, false);
 });
@@ -182,7 +211,7 @@ test('SNS 캡션 정리: 쉼표·느낌표·빈 줄 제거', () => {
 test('백업 파일에 채널·게시 상태가 들어감', () => {
   const payload = exportPayload(seedState());
   assert.equal(payload.channels.length, CHANNEL_SEED.length);
-  assert.equal(payload.count.promotions, 15);
-  assert.equal(SEED.vehicles.length, 12);
-  assert.equal(PROMO_SEED.length, 15);
+  assert.equal(payload.count.promotions, 22);
+  assert.equal(SEED.vehicles.length, 13);
+  assert.equal(PROMO_SEED.length, 22);
 });
