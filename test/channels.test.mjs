@@ -76,18 +76,19 @@ test('차량별 요약: 91더4616 포터Ⅱ 7/14 완료', () => {
   const blog = s.rows.find((r) => r.channel.id === 'c-blog');
   assert.equal(blog.url, 'https://blog.naver.com/heepro00/224500850773');
   const insta = s.rows.find((r) => r.channel.id === 'c-instagram');
-  assert.equal(insta.url, 'https://www.instagram.com/p/DgbUyinBamY/');
+  assert.equal(insta.url, 'https://www.instagram.com/p/Dgcex7IPEiM/');
   const tiktok = s.rows.find((r) => r.channel.id === 'c-tiktok');
-  assert.equal(tiktok.url, 'https://www.tiktok.com/@heepro1234/video/7714505965655117076');
+  assert.equal(tiktok.url, 'https://www.tiktok.com/@heepro1234/video/7714672631978446101');
   const clip = s.rows.find((r) => r.channel.id === 'c-clip');
-  assert.equal(clip.url, 'https://naver.me/FvTDbpzU');
+  assert.equal(clip.url, 'https://naver.me/FNtVnhKf');
   const coed2 = s.rows.find((r) => r.channel.id === 'c-cafe-coed2');
   assert.equal(coed2.url, 'https://cafe.naver.com/coed2/3517397');
   const bosscam = s.rows.find((r) => r.channel.id === 'c-cafe-bosscam');
   assert.equal(bosscam.url, 'https://cafe.naver.com/bosscam/296');
   const youtube = s.rows.find((r) => r.channel.id === 'c-youtube');
   assert.equal(youtube.status, 'posted');
-  assert.equal(youtube.url, 'https://youtube.com/shorts/iMcgebqhn3k');
+  assert.equal(youtube.url, 'https://youtube.com/shorts/AVJ2kJZtzPw');
+  assert.ok(youtube.memo.includes('v2'));
 });
 
 test('채널별 집계: 엔카는 3대 중 1대 게시·1대 준비중', () => {
@@ -178,8 +179,41 @@ test('기존 기기 병합: 준비중이던 91더4616 유튜브가 게시완료�
   assert.equal(migrateChannels(state).changed, true);
   const after = state.promotions.find((p) => p.id === promo.id);
   assert.equal(after.status, 'posted');
-  assert.equal(after.url, 'https://youtube.com/shorts/iMcgebqhn3k');
+  assert.equal(after.url, 'https://youtube.com/shorts/AVJ2kJZtzPw');
   assert.equal(after.date, '2026-12-02');
+});
+
+test('기존 기기 병합: 옛 게시물 주소는 새 v2 주소로 바뀜', () => {
+  const state = seedState();
+  const vehicle = state.vehicles.find((v) => v.plate === '91더4616');
+  const pick = (channelId) => state.promotions.find((p) => p.vehicleId === vehicle.id && p.channelId === channelId);
+  const old = {
+    'c-youtube': 'https://youtube.com/shorts/iMcgebqhn3k',
+    'c-clip': 'https://naver.me/FvTDbpzU',
+    'c-tiktok': 'https://www.tiktok.com/@heepro1234/video/7714505965655117076',
+    'c-instagram': 'https://www.instagram.com/p/DgbUyinBamY/',
+  };
+  for (const [channelId, url] of Object.entries(old)) {
+    const promo = pick(channelId);
+    promo.url = url;
+    promo.memo = '';
+  }
+  // 그대로 두어야 하는 값: 다른 채널 주소와 사용자가 직접 고친 주소
+  const blog = pick('c-blog');
+  blog.url = 'https://blog.naver.com/heepro00/224500850773';
+  const selfEdited = pick('c-tiktok');
+  selfEdited.url = 'https://example.com/mine';
+  state.settings.channelSeedVersion = 4;
+
+  assert.equal(migrateChannels(state).changed, true);
+  assert.equal(pick('c-youtube').url, 'https://youtube.com/shorts/AVJ2kJZtzPw');
+  assert.equal(pick('c-clip').url, 'https://naver.me/FNtVnhKf');
+  assert.equal(pick('c-instagram').url, 'https://www.instagram.com/p/Dgcex7IPEiM/');
+  assert.equal(pick('c-youtube').status, 'posted');
+  // 사용자가 직접 고친 주소는 그대로
+  assert.equal(pick('c-tiktok').url, 'https://example.com/mine');
+  assert.equal(pick('c-blog').url, 'https://blog.naver.com/heepro00/224500850773');
+  assert.equal(migrateChannels(state).changed, false);
 });
 
 test('정규화: 알 수 없는 상태는 미등록, id 는 차량+채널로 만듦', () => {

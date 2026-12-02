@@ -2,7 +2,7 @@
 // 화면(views/channels.js)과 저장소(store.js)가 함께 쓰는 순수 모듈입니다. DOM을 쓰지 않습니다.
 
 /** 채널 시드 판. 이 값이 state.settings.channelSeedVersion 보다 크면 앱이 새 채널·게시 상태를 합칩니다. */
-export const CHANNEL_SEED_VERSION = 4;
+export const CHANNEL_SEED_VERSION = 5;
 
 export const CHANNEL_STATUS = {
   none: { label: '미등록', tone: 'gray' },
@@ -174,14 +174,25 @@ export const PROMO_SEED = [
   { plate: '53마1003', channelId: 'c-cafe-bosscam', status: 'posted', url: 'https://cafe.naver.com/bosscam/295', date: '', memo: '' },
   { plate: '53마1003', channelId: 'c-cafe-coed2', status: 'posted', url: 'https://cafe.naver.com/coed2/3516026', date: '', memo: '띠띠빵빵 게시' },
   { plate: '53마1003', channelId: 'c-tiktok', status: 'posted', url: 'https://www.tiktok.com/@heepro1234/video/7713776035963129109', date: '', memo: '' },
-  // 포터Ⅱ 91더4616 (490만 원) — 2026-12-02 홍보 등록
-  { plate: '91더4616', channelId: 'c-youtube', status: 'posted', url: 'https://youtube.com/shorts/iMcgebqhn3k', date: '2026-12-02', memo: '' },
+  // 포터Ⅱ 91더4616 (490만 원) — 2026-12-02 홍보 등록, 같은 날 밤 쇼츠 v2(쇼호스트·음성)로 교체
+  { plate: '91더4616', channelId: 'c-youtube', status: 'posted', url: 'https://youtube.com/shorts/AVJ2kJZtzPw', date: '2026-12-02', memo: '쇼츠 v2(쇼호스트·음성) 교체' },
   { plate: '91더4616', channelId: 'c-blog', status: 'posted', url: 'https://blog.naver.com/heepro00/224500850773', date: '2026-12-02', memo: '' },
-  { plate: '91더4616', channelId: 'c-clip', status: 'posted', url: 'https://naver.me/FvTDbpzU', date: '2026-12-02', memo: '' },
+  { plate: '91더4616', channelId: 'c-clip', status: 'posted', url: 'https://naver.me/FNtVnhKf', date: '2026-12-02', memo: '클립 v2 교체' },
   { plate: '91더4616', channelId: 'c-cafe-bosscam', status: 'posted', url: 'https://cafe.naver.com/bosscam/296', date: '2026-12-02', memo: '중고 캠핑카 마켓 게시' },
   { plate: '91더4616', channelId: 'c-cafe-coed2', status: 'posted', url: 'https://cafe.naver.com/coed2/3517397', date: '2026-12-02', memo: '띠띠빵빵 게시' },
-  { plate: '91더4616', channelId: 'c-tiktok', status: 'posted', url: 'https://www.tiktok.com/@heepro1234/video/7714505965655117076', date: '2026-12-02', memo: '' },
-  { plate: '91더4616', channelId: 'c-instagram', status: 'posted', url: 'https://www.instagram.com/p/DgbUyinBamY/', date: '2026-12-02', memo: '' },
+  { plate: '91더4616', channelId: 'c-tiktok', status: 'posted', url: 'https://www.tiktok.com/@heepro1234/video/7714672631978446101', date: '2026-12-02', memo: '틱톡 v2 교체' },
+  { plate: '91더4616', channelId: 'c-instagram', status: 'posted', url: 'https://www.instagram.com/p/Dgcex7IPEiM/', date: '2026-12-02', memo: '릴스 v2 교체' },
+];
+
+/**
+ * 옛 게시물을 지우고 새로 올려 주소가 죽은 경우, 기기에 남은 옛 주소를 새 주소로 바꿉니다.
+ * from 이 그대로 남아 있는 기기만 바꾸므로, 사용자가 직접 적어 둔 다른 주소는 건드리지 않습니다.
+ */
+export const PROMO_URL_FIXES = [
+  { plate: '91더4616', channelId: 'c-youtube', from: 'https://youtube.com/shorts/iMcgebqhn3k', to: 'https://youtube.com/shorts/AVJ2kJZtzPw', date: '2026-12-02' },
+  { plate: '91더4616', channelId: 'c-clip', from: 'https://naver.me/FvTDbpzU', to: 'https://naver.me/FNtVnhKf', date: '2026-12-02' },
+  { plate: '91더4616', channelId: 'c-tiktok', from: 'https://www.tiktok.com/@heepro1234/video/7714505965655117076', to: 'https://www.tiktok.com/@heepro1234/video/7714672631978446101', date: '2026-12-02' },
+  { plate: '91더4616', channelId: 'c-instagram', from: 'https://www.instagram.com/p/DgbUyinBamY/', to: 'https://www.instagram.com/p/Dgcex7IPEiM/', date: '2026-12-02' },
 ];
 
 /* ---------- 정규화 ---------- */
@@ -257,6 +268,7 @@ export function seedPromotions(vehicles = []) {
  * 이미 쓰던 기기의 state 에 채널 시드를 합칩니다.
  * - 채널: id 가 없으면 추가 (사용자가 고친 내용은 그대로 둠)
  * - 게시 상태: (차량, 채널) 이 비어 있을 때만 채움
+ * - 옛 게시물을 지우고 다시 올린 주소(PROMO_URL_FIXES)는 새 주소로 바꿈
  * - 53마1003 판매가: 아직 1,650만 원이면 1,590만 원으로 내림(밤이쿠가 인하한 가격)
  * state 를 직접 고치고 {changed} 를 돌려줍니다.
  */
@@ -299,6 +311,21 @@ export function migrateChannels(state) {
       promo.memo = seed.memo || '';
       promo.updatedAt = new Date().toISOString();
     }
+  }
+
+  // 옛 게시물을 지우고 다시 올린 채널은 기기에 남은 옛 주소도 새 주소로 바꿉니다.
+  const fixKey = (plate, channelId) => `${plate}|${channelId}`;
+  const fixByKey = new Map(PROMO_URL_FIXES.map((f) => [fixKey(f.plate, f.channelId), f]));
+  const plateById = new Map(state.vehicles.map((v) => [v.id, v.plate]));
+  for (const promo of state.promotions) {
+    if (promo.status === 'closed') continue;
+    const fix = fixByKey.get(fixKey(plateById.get(promo.vehicleId), promo.channelId));
+    if (!fix) continue;
+    if (promo.url === fix.to || promo.url !== fix.from) continue;
+    promo.url = fix.to;
+    promo.status = 'posted';
+    if (fix.date) promo.date = fix.date;
+    promo.updatedAt = new Date().toISOString();
   }
 
   state.settings = { ...(state.settings || {}), channelSeedVersion: CHANNEL_SEED_VERSION };

@@ -4,6 +4,7 @@
 """
 import http.server
 import os
+import re
 import socketserver
 import sys
 import threading
@@ -261,6 +262,63 @@ def main():
         )
         page.screenshot(path=f'{SHOTS_CH}/04-채널관리-저장후.png')
 
+        # 91더4616: v2 쇼츠로 교체한 4개 채널 주소가 화면에 그대로 나오는지
+        page.locator('[data-vsel]', has_text='91더4616').click()
+        page.wait_for_timeout(300)
+        check('91더4616 7/14', page.inner_text('.ch-score b') == '7', page.inner_text('.ch-score'))
+        ch_links = {
+            'c-youtube': 'youtube.com/shorts/AVJ2kJZtzPw',
+            'c-instagram': 'instagram.com/p/Dgcex7IPEiM',
+            'c-tiktok': '@heepro1234/video/7714672631978446101',
+            'c-clip': 'naver.me/FNtVnhKf',
+        }
+        for channel_id, want in ch_links.items():
+            hrefs = page.locator(f'.ch-item[data-ch="{channel_id}"] a.ch-link')
+            got = hrefs.first.get_attribute('href') if hrefs.count() else ''
+            check(f'91더4616 {channel_id} 새 v2 주소', want in got, got)
+        page.screenshot(path=f'{SHOTS_CH}/08-채널관리-91더4616-v2.png')
+
+        # 옛 주소를 들고 있는 기기: 앱을 열면 새 v2 주소로 바뀐다
+        page.evaluate(
+            """() => {
+              const raw = JSON.parse(localStorage.getItem('carmanager.v2'));
+              const v = raw.vehicles.find((x) => x.plate === '91더4616');
+              const old = {
+                'c-youtube': 'https://youtube.com/shorts/iMcgebqhn3k',
+                'c-clip': 'https://naver.me/FvTDbpzU',
+                'c-tiktok': 'https://www.tiktok.com/@heepro1234/video/7714505965655117076',
+                'c-instagram': 'https://www.instagram.com/p/DgbUyinBamY/',
+              };
+              for (const p of raw.promotions) {
+                if (v && p.vehicleId === v.id && old[p.channelId]) p.url = old[p.channelId];
+              }
+              raw.settings.channelSeedVersion = 4;
+              localStorage.setItem('carmanager.v2', JSON.stringify(raw));
+            }"""
+        )
+        page.reload(wait_until='networkidle')
+        page.wait_for_selector('.ch-item', timeout=8000)
+        page.wait_for_timeout(300)
+        page.locator('[data-vsel]', has_text='91더4616').click()
+        page.wait_for_timeout(300)
+        fixed = page.evaluate(
+            """() => {
+              const s = JSON.parse(localStorage.getItem('carmanager.v2'));
+              const v = s.vehicles.find((x) => x.plate === '91더4616');
+              const out = {};
+              for (const p of s.promotions) if (v && p.vehicleId === v.id) out[p.channelId] = p.url;
+              return out;
+            }"""
+        )
+        check(
+            '옛 주소 기기: v2 주소로 바뀜',
+            fixed['c-youtube'] == 'https://youtube.com/shorts/AVJ2kJZtzPw'
+            and fixed['c-clip'] == 'https://naver.me/FNtVnhKf'
+            and fixed['c-tiktok'] == 'https://www.tiktok.com/@heepro1234/video/7714672631978446101'
+            and fixed['c-instagram'] == 'https://www.instagram.com/p/Dgcex7IPEiM/',
+            str(fixed),
+        )
+
         # 매물 글 복사 — SNS 캡션에는 쉼표·느낌표가 없다
         page.locator('[data-copy="sns"]').click()
         page.wait_for_timeout(400)
@@ -322,7 +380,8 @@ def main():
         check('이전 기기 병합: 채널 14곳', page.locator('.ch-item').count() == 14, str(page.locator('.ch-item').count()))
         check('이전 기기 병합: 레인지로버 1,590만 원', '1,590만 원' in page.inner_text('.ch-sum-model'), page.inner_text('.ch-sum-model'))
         migrated = page.evaluate("() => { const s = JSON.parse(localStorage.getItem('carmanager.v2')); return { v: s.settings.channelSeedVersion, p: s.promotions.length, price: s.vehicles.find((x) => x.plate === '53마1003').sale.price }; }")
-        check('이전 기기 병합: 시드 판·게시 상태 저장', migrated['v'] == 2 and migrated['p'] == 15 and migrated['price'] == 15900000, str(migrated))
+        seed_ver = int(re.search(r'CHANNEL_SEED_VERSION\s*=\s*(\d+)', open(os.path.join(ROOT, 'channels.js'), encoding='utf-8').read()).group(1))
+        check('이전 기기 병합: 시드 판·게시 상태 저장', migrated['v'] == seed_ver and migrated['p'] == 15 and migrated['price'] == 15900000, str(migrated))
 
         # 콘솔 오류 확인 (Supabase 네트워크 실패는 제외)
         real = [e for e in errors if 'supabase' not in e.lower() and 'Failed to load resource' not in e]
