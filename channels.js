@@ -2,7 +2,7 @@
 // 화면(views/channels.js)과 저장소(store.js)가 함께 쓰는 순수 모듈입니다. DOM을 쓰지 않습니다.
 
 /** 채널 시드 판. 이 값이 state.settings.channelSeedVersion 보다 크면 앱이 새 채널·게시 상태를 합칩니다. */
-export const CHANNEL_SEED_VERSION = 3;
+export const CHANNEL_SEED_VERSION = 4;
 
 export const CHANNEL_STATUS = {
   none: { label: '미등록', tone: 'gray' },
@@ -175,7 +175,7 @@ export const PROMO_SEED = [
   { plate: '53마1003', channelId: 'c-cafe-coed2', status: 'posted', url: 'https://cafe.naver.com/coed2/3516026', date: '', memo: '띠띠빵빵 게시' },
   { plate: '53마1003', channelId: 'c-tiktok', status: 'posted', url: 'https://www.tiktok.com/@heepro1234/video/7713776035963129109', date: '', memo: '' },
   // 포터Ⅱ 91더4616 (490만 원) — 2026-12-02 홍보 등록
-  { plate: '91더4616', channelId: 'c-youtube', status: 'preparing', url: '', date: '', memo: '유튜브 본인 인증 필요 — 업로드 전 계정 인증 대기' },
+  { plate: '91더4616', channelId: 'c-youtube', status: 'posted', url: 'https://youtube.com/shorts/iMcgebqhn3k', date: '2026-12-02', memo: '' },
   { plate: '91더4616', channelId: 'c-blog', status: 'posted', url: 'https://blog.naver.com/heepro00/224500850773', date: '2026-12-02', memo: '' },
   { plate: '91더4616', channelId: 'c-clip', status: 'posted', url: 'https://naver.me/FvTDbpzU', date: '2026-12-02', memo: '' },
   { plate: '91더4616', channelId: 'c-cafe-bosscam', status: 'posted', url: 'https://cafe.naver.com/bosscam/296', date: '2026-12-02', memo: '중고 캠핑카 마켓 게시' },
@@ -285,6 +285,20 @@ export function migrateChannels(state) {
   const havePromo = new Set(state.promotions.map((p) => p.id));
   for (const p of seedPromotions(state.vehicles)) {
     if (!havePromo.has(p.id)) state.promotions.push(p);
+  }
+
+  // 시드가 게시완료인데 기기에 준비중으로 남아 있던 건만 게시완료로 올립니다.
+  // (사용자가 직접 고친 값·판매종료 같은 상태는 건드리지 않습니다)
+  const seedById = new Map(seedPromotions(state.vehicles).map((p) => [p.id, p]));
+  for (const promo of state.promotions) {
+    const seed = seedById.get(promo.id);
+    if (seed && seed.status === 'posted' && seed.url && promo.status === 'preparing') {
+      promo.status = 'posted';
+      promo.url = seed.url;
+      if (seed.date) promo.date = seed.date;
+      promo.memo = seed.memo || '';
+      promo.updatedAt = new Date().toISOString();
+    }
   }
 
   state.settings = { ...(state.settings || {}), channelSeedVersion: CHANNEL_SEED_VERSION };

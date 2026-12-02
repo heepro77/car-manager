@@ -62,7 +62,7 @@ test('차량별 요약: 레인지로버 6/14 완료 + 준비중 1', () => {
   assert.ok(encar.memo.includes('parial'));
 });
 
-test('차량별 요약: 91더4616 포터Ⅱ 6/14 완료 + 준비중 1', () => {
+test('차량별 요약: 91더4616 포터Ⅱ 7/14 완료', () => {
   const state = seedState();
   const newcar = state.vehicles.find((v) => v.plate === '91더4616');
   assert.ok(newcar, '91더4616 시드 차량');
@@ -70,8 +70,8 @@ test('차량별 요약: 91더4616 포터Ⅱ 6/14 완료 + 준비중 1', () => {
   assert.equal(newcar.sale.price, 4900000);
   const s = summarizeVehicle(state.promotions, newcar.id, state.channels);
   assert.equal(s.total, 14);
-  assert.equal(s.posted, 6);
-  assert.equal(s.preparing, 1);
+  assert.equal(s.posted, 7);
+  assert.equal(s.preparing, 0);
   assert.equal(s.none, 7);
   const blog = s.rows.find((r) => r.channel.id === 'c-blog');
   assert.equal(blog.url, 'https://blog.naver.com/heepro00/224500850773');
@@ -86,7 +86,8 @@ test('차량별 요약: 91더4616 포터Ⅱ 6/14 완료 + 준비중 1', () => {
   const bosscam = s.rows.find((r) => r.channel.id === 'c-cafe-bosscam');
   assert.equal(bosscam.url, 'https://cafe.naver.com/bosscam/296');
   const youtube = s.rows.find((r) => r.channel.id === 'c-youtube');
-  assert.equal(youtube.status, 'preparing');
+  assert.equal(youtube.status, 'posted');
+  assert.equal(youtube.url, 'https://youtube.com/shorts/iMcgebqhn3k');
 });
 
 test('채널별 집계: 엔카는 3대 중 1대 게시·1대 준비중', () => {
@@ -98,7 +99,7 @@ test('채널별 집계: 엔카는 3대 중 1대 게시·1대 준비중', () => {
   assert.equal(encar.posted, 1);
   assert.equal(encar.preparing, 1);
   const youtube = rows.find((r) => r.channel.id === 'c-youtube');
-  assert.equal(youtube.posted, 2);
+  assert.equal(youtube.posted, 3);
   const coed2 = rows.find((r) => r.channel.id === 'c-cafe-coed2');
   assert.equal(coed2.posted, 3);
   const instagram = rows.find((r) => r.channel.id === 'c-instagram');
@@ -147,7 +148,7 @@ test('기존 기기 병합: 채널·게시 상태가 채워지고 1,650만 원�
   assert.equal(legacy.channels.length, 14);
   assert.equal(legacy.vehicles[0].sale.price, 15900000);
   assert.ok(legacy.vehicles[0].sale.memo.includes('1,590만 원'));
-  assert.equal(legacy.promotions.length, 22);
+  assert.equal(legacy.promotions.length, 15);
   assert.equal(legacy.settings.channelSeedVersion, CHANNEL_SEED_VERSION);
   assert.equal(migrateChannels(legacy).changed, false);
 });
@@ -164,6 +165,21 @@ test('기존 기기 병합: 사용자가 고친 게시 상태는 덮어쓰지 �
   assert.equal(again.memo, '내가 고친 메모');
   assert.equal(again.url, 'https://example.com/mine');
   assert.equal(state.promotions.filter((p) => p.channelId === 'c-encar').length, 2);
+});
+
+test('기존 기기 병합: 준비중이던 91더4616 유튜브가 게시완료로 올라감', () => {
+  const state = seedState();
+  const vehicle = state.vehicles.find((v) => v.plate === '91더4616');
+  const promo = state.promotions.find((p) => p.vehicleId === vehicle.id && p.channelId === 'c-youtube');
+  promo.status = 'preparing';
+  promo.url = '';
+  promo.memo = '유튜브 본인 인증 필요 — 업로드 전 계정 인증 대기';
+  state.settings.channelSeedVersion = 3;
+  assert.equal(migrateChannels(state).changed, true);
+  const after = state.promotions.find((p) => p.id === promo.id);
+  assert.equal(after.status, 'posted');
+  assert.equal(after.url, 'https://youtube.com/shorts/iMcgebqhn3k');
+  assert.equal(after.date, '2026-12-02');
 });
 
 test('정규화: 알 수 없는 상태는 미등록, id 는 차량+채널로 만듦', () => {
