@@ -262,37 +262,37 @@ def main():
         )
         page.screenshot(path=f'{SHOTS_CH}/04-채널관리-저장후.png')
 
-        # 91더4616: v2 쇼츠로 교체한 4개 채널 주소가 화면에 그대로 나오는지
+        # 91더4616: v3 쇼츠로 교체한 4개 채널 주소가 화면에 그대로 나오는지
         page.locator('[data-vsel]', has_text='91더4616').click()
         page.wait_for_timeout(300)
         check('91더4616 7/14', page.inner_text('.ch-score b') == '7', page.inner_text('.ch-score'))
         ch_links = {
-            'c-youtube': 'youtube.com/shorts/AVJ2kJZtzPw',
-            'c-instagram': 'instagram.com/p/Dgcex7IPEiM',
-            'c-tiktok': '@heepro1234/video/7714672631978446101',
-            'c-clip': 'naver.me/FNtVnhKf',
+            'c-youtube': 'youtube.com/shorts/o_qKXDghQUE',
+            'c-instagram': 'instagram.com/p/DgdJqnxOeeK',
+            'c-tiktok': '@heepro1234/video/7714769057592954133',
+            'c-clip': 'naver.me/xtNCp4f4',
         }
         for channel_id, want in ch_links.items():
             hrefs = page.locator(f'.ch-item[data-ch="{channel_id}"] a.ch-link')
             got = hrefs.first.get_attribute('href') if hrefs.count() else ''
-            check(f'91더4616 {channel_id} 새 v2 주소', want in got, got)
-        page.screenshot(path=f'{SHOTS_CH}/08-채널관리-91더4616-v2.png')
+            check(f'91더4616 {channel_id} 새 v3 주소', want in got, got)
+        page.screenshot(path=f'{SHOTS_CH}/08-채널관리-91더4616-v3.png')
 
-        # 옛 주소를 들고 있는 기기: 앱을 열면 새 v2 주소로 바뀐다
+        # 옛 주소를 들고 있는 기기: 앱을 열면 새 v3 주소로 바뀐다
         page.evaluate(
             """() => {
               const raw = JSON.parse(localStorage.getItem('carmanager.v2'));
               const v = raw.vehicles.find((x) => x.plate === '91더4616');
               const old = {
-                'c-youtube': 'https://youtube.com/shorts/iMcgebqhn3k',
-                'c-clip': 'https://naver.me/FvTDbpzU',
-                'c-tiktok': 'https://www.tiktok.com/@heepro1234/video/7714505965655117076',
-                'c-instagram': 'https://www.instagram.com/p/DgbUyinBamY/',
+                'c-youtube': 'https://youtube.com/shorts/AVJ2kJZtzPw',
+                'c-clip': 'https://naver.me/FNtVnhKf',
+                'c-tiktok': 'https://www.tiktok.com/@heepro1234/video/7714672631978446101',
+                'c-instagram': 'https://www.instagram.com/p/Dgcex7IPEiM/',
               };
               for (const p of raw.promotions) {
                 if (v && p.vehicleId === v.id && old[p.channelId]) p.url = old[p.channelId];
               }
-              raw.settings.channelSeedVersion = 4;
+              raw.settings.channelSeedVersion = 5;
               localStorage.setItem('carmanager.v2', JSON.stringify(raw));
             }"""
         )
@@ -311,11 +311,11 @@ def main():
             }"""
         )
         check(
-            '옛 주소 기기: v2 주소로 바뀜',
-            fixed['c-youtube'] == 'https://youtube.com/shorts/AVJ2kJZtzPw'
-            and fixed['c-clip'] == 'https://naver.me/FNtVnhKf'
-            and fixed['c-tiktok'] == 'https://www.tiktok.com/@heepro1234/video/7714672631978446101'
-            and fixed['c-instagram'] == 'https://www.instagram.com/p/Dgcex7IPEiM/',
+            '옛 주소 기기: v3 주소로 바뀜',
+            fixed['c-youtube'] == 'https://youtube.com/shorts/o_qKXDghQUE'
+            and fixed['c-clip'] == 'https://naver.me/xtNCp4f4'
+            and fixed['c-tiktok'] == 'https://www.tiktok.com/@heepro1234/video/7714769057592954133'
+            and fixed['c-instagram'] == 'https://www.instagram.com/p/DgdJqnxOeeK/',
             str(fixed),
         )
 
