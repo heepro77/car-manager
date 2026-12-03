@@ -210,6 +210,25 @@ export function ownerInfo(owner) {
   return CHANNEL_OWNERS[owner] || CHANNEL_OWNERS.self;
 }
 
+/* ---------- 차량 표시 이름 (번호 옆에 붙는 연식·차명) ---------- */
+
+/** 연식 표기: 2018 → '2018년식'. 값이 없거나 연식으로 볼 수 없으면 빈 문자열. */
+export function yearLabel(year) {
+  const n = Number(year);
+  return Number.isInteger(n) && n >= 1900 && n <= 2100 ? `${n}년식` : '';
+}
+
+/** 차명 표기: 비어 있으면 '차명 미등록'. */
+export function modelLabel(vehicle) {
+  return String(vehicle?.model || '').trim() || '차명 미등록';
+}
+
+/** 칩의 연식 표기: 2018 → '18년식' (칩 너비를 아끼려고 두 자리로 씁니다) */
+export function shortYearLabel(year) {
+  const full = yearLabel(year);
+  return full ? full.slice(2) : '';
+}
+
 export function promoId(vehicleId, channelId) {
   return `p-${vehicleId}-${channelId}`;
 }

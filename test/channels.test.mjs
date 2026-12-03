@@ -7,16 +7,20 @@ import {
   PROMO_SEED,
   buildCopyText,
   migrateChannels,
+  modelLabel,
   normChannel,
   normPromo,
   promoId,
   sanitizeSns,
   seedChannels,
   seedPromotions,
+  shortYearLabel,
   statusInfo,
   summarizeChannels,
   summarizeVehicle,
+  yearLabel,
 } from '../channels.js';
+import { render as renderChannelsView } from '../views/channels.js';
 import { SEED } from '../seed.js';
 import { SCHEMA_VERSION, exportPayload, seedState } from '../store.js';
 
@@ -292,4 +296,57 @@ test('백업 파일에 채널·게시 상태가 들어감', () => {
   assert.equal(payload.count.promotions, 22);
   assert.equal(SEED.vehicles.length, 13);
   assert.equal(PROMO_SEED.length, 22);
+});
+
+test('차량 표시 이름: 번호 옆에 붙는 연식·차명', () => {
+  assert.equal(yearLabel(2018), '2018년식');
+  assert.equal(yearLabel('2015'), '2015년식');
+  assert.equal(yearLabel(''), '');
+  assert.equal(yearLabel(null), '');
+  assert.equal(yearLabel(0), '');
+  assert.equal(shortYearLabel(2018), '18년식');
+  assert.equal(shortYearLabel(2025), '25년식');
+  assert.equal(shortYearLabel(null), '');
+  assert.equal(modelLabel({ model: '  현대 포터Ⅱ  ' }), '현대 포터Ⅱ');
+  assert.equal(modelLabel({}), '차명 미등록');
+  assert.equal(modelLabel({ model: '   ' }), '차명 미등록');
+});
+
+test('시드 차량 13대 모두 연식·차명이 있음', () => {
+  const state = seedState();
+  assert.equal(state.vehicles.length, 13);
+  for (const v of state.vehicles) {
+    assert.ok(yearLabel(v.year), `${v.plate} 연식`);
+    assert.ok(v.model, `${v.plate} 차명`);
+    assert.equal(shortYearLabel(v.year), `${String(v.year).slice(2)}년식`, v.plate);
+  }
+});
+
+test('차량별 현황 화면: 칩과 요약 카드에 번호·연식·차명이 함께 나옴', () => {
+  const html = renderChannelsView({ query: new URLSearchParams('vehicle=v-91deo4616') });
+  assert.ok(html.includes('class="chip-btn ch-veh active" data-vsel="v-91deo4616"'), '고른 차량 칩');
+  // 칩: 번호 + 연식 태그 + 차명
+  assert.ok(html.includes('<span class="ch-veh-plate">91더4616</span>'), '91더4616 번호');
+  assert.ok(html.includes('<span class="ch-veh-year">18년식</span>'), '91더4616 연식');
+  assert.ok(html.includes('<span class="ch-veh-sub">현대 포터Ⅱ 더블캡 오토</span>'), '91더4616 차명');
+  assert.ok(html.includes('<span class="ch-veh-sub">쌍용 코란도 스포츠 캠핑카</span>'), '84보4774 차명');
+  assert.ok(html.includes('<span class="ch-veh-year">13년식</span>'), '84보4774 연식');
+  assert.ok(html.includes('<span class="ch-veh-tag">판매중</span>'), '판매중 표시');
+  // 요약 카드: 제목 옆 연식 + 차명·가격
+  assert.ok(
+    html.includes('📢 91더4616 홍보 등록<span class="ch-sum-year">2018년식</span>'),
+    '요약 카드 제목 옆 연식',
+  );
+  assert.ok(html.includes('<div class="ch-sum-model">현대 포터Ⅱ 더블캡 오토 · 490만 원</div>'), '요약 카드 차명');
+  // 칩 13개 모두 연식 태그가 붙음
+  assert.equal((html.match(/class="ch-veh-year"/g) || []).length, 13);
+});
+
+test('차량별 현황 화면: 연식·차명이 빠진 값도 undefined·NaN 없이 나옴', () => {
+  assert.equal(modelLabel({ model: '', year: null }), '차명 미등록');
+  assert.equal(shortYearLabel(undefined), '');
+  const html = renderChannelsView({ query: new URLSearchParams('vehicle=v-91deo4616') });
+  assert.ok(!html.includes('undefined'), 'undefined 표시 없음');
+  assert.ok(!html.includes('NaN'), 'NaN 표시 없음');
+  assert.ok(!html.includes('null년식'), 'null년식 표시 없음');
 });

@@ -95,7 +95,7 @@ def main():
         # 2. 차량 현황
         page.click('a[href="#/stock"]')
         page.wait_for_timeout(400)
-        check('차량 목록 12대', page.locator('.stock-item').count() == 12, str(page.locator('.stock-item').count()))
+        check('차량 목록 13대', page.locator('.stock-item').count() == 13, str(page.locator('.stock-item').count()))
         page.click('[data-filter="sold"]')
         page.wait_for_timeout(200)
         check('판매완료 필터 0대', page.locator('.stock-item').count() == 0)
@@ -212,6 +212,22 @@ def main():
         page.wait_for_timeout(500)
         check('하단 탭에 채널', page.locator('.tabbar a[data-tab="channels"]').count() == 1)
         check('채널 화면 기본값: 레인지로버 6/14', page.inner_text('.ch-score b') == '6' and page.inner_text('.ch-score span') == '/14', page.inner_text('.ch-score'))
+        # 차량 선택 칩: 번호 + 연식 + 차명이 함께 보인다
+        first_chip = page.locator('.ch-veh').first.inner_text()
+        check(
+            '차량 칩: 번호·연식·차명',
+            '53마1003' in first_chip and '14년식' in first_chip and '랜드로버 레인지로버 스포츠' in first_chip,
+            first_chip.replace('\n', ' | '),
+        )
+        chip_count = page.locator('.ch-veh').count()
+        year_tags = page.locator('.ch-veh .ch-veh-year').count()
+        check('차량 칩 13대 모두 연식 표시', chip_count == 13 and year_tags == 13, f'{chip_count}/{year_tags}')
+        check('차량 칩 판매중 표시 3대', page.locator('.ch-veh .ch-veh-tag').count() == 3, str(page.locator('.ch-veh .ch-veh-tag').count()))
+        check(
+            '홍보 등록 카드에 연식',
+            page.locator('.ch-sum-year').inner_text().strip() == '2014년식',
+            page.locator('.ch-sum-year').inner_text(),
+        )
         check('채널 14곳 줄 표시', page.locator('.ch-item').count() == 14, str(page.locator('.ch-item').count()))
         encar = page.locator('.ch-item[data-ch="c-encar"]')
         check('엔카 준비중 + parial 메모', '준비중' in encar.inner_text() and 'parial' in encar.inner_text(), encar.inner_text()[:120])
@@ -324,7 +340,11 @@ def main():
         page.wait_for_timeout(400)
         sns = page.input_value('#copy-text')
         check('SNS 캡션: 쉼표·느낌표 없음', ',' not in sns and '!' not in sns, sns[:80])
-        check('SNS 캡션: 차량·가격·연락처', '1750만원' in sns and '010-4827-2228' in sns, sns[:120])
+        check(
+            'SNS 캡션: 차량·가격·연락처',
+            '현대 포터Ⅱ 더블캡 오토 2018년식' in sns and '490만원' in sns and '010-4827-2228' in sns,
+            sns[:120],
+        )
         page.screenshot(path=f'{SHOTS_CH}/05-채널관리-SNS캡션.png')
         page.locator('[data-sheet-close]').first.click()
         page.wait_for_timeout(250)
@@ -332,7 +352,7 @@ def main():
         page.locator('[data-copy="cafe"]').click()
         page.wait_for_timeout(400)
         cafe = page.input_value('#copy-text')
-        check('카페 글: 전시장·가격', '서울 신월동 중고차 매매단지' in cafe and '1,750만 원' in cafe, cafe[:120])
+        check('카페 글: 전시장·가격', '서울 신월동 중고차 매매단지' in cafe and '490만 원' in cafe, cafe[:120])
         page.screenshot(path=f'{SHOTS_CH}/06-채널관리-카페글.png')
         page.locator('[data-sheet-close]').first.click()
         page.wait_for_timeout(250)
@@ -381,7 +401,7 @@ def main():
         check('이전 기기 병합: 레인지로버 1,590만 원', '1,590만 원' in page.inner_text('.ch-sum-model'), page.inner_text('.ch-sum-model'))
         migrated = page.evaluate("() => { const s = JSON.parse(localStorage.getItem('carmanager.v2')); return { v: s.settings.channelSeedVersion, p: s.promotions.length, price: s.vehicles.find((x) => x.plate === '53마1003').sale.price }; }")
         seed_ver = int(re.search(r'CHANNEL_SEED_VERSION\s*=\s*(\d+)', open(os.path.join(ROOT, 'channels.js'), encoding='utf-8').read()).group(1))
-        check('이전 기기 병합: 시드 판·게시 상태 저장', migrated['v'] == seed_ver and migrated['p'] == 15 and migrated['price'] == 15900000, str(migrated))
+        check('이전 기기 병합: 시드 판·게시 상태 저장', migrated['v'] == seed_ver and migrated['p'] == 22 and migrated['price'] == 15900000, str(migrated))
 
         # 콘솔 오류 확인 (Supabase 네트워크 실패는 제외)
         real = [e for e in errors if 'supabase' not in e.lower() and 'Failed to load resource' not in e]

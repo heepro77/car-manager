@@ -5,9 +5,12 @@ import {
   CHANNEL_STATUS_ORDER,
   CHANNEL_OWNERS,
   buildCopyText,
+  modelLabel,
   ownerInfo,
   prettyUrl,
+  shortYearLabel,
   statusInfo,
+  yearLabel,
 } from '../channels.js';
 import { esc, toast, openSheet, closeSheet, field, selectField, textareaField, formData } from '../ui.js';
 import { pageHead, badge } from '../components.js';
@@ -46,22 +49,29 @@ function pickVehicle(vehicles, query) {
 function vehicleChips(vehicles, selected) {
   return `<div class="chips">
     ${vehicles
-      .map(
-        (v) => `<button type="button" class="chip-btn ${v.id === selected?.id ? 'active' : ''}" data-vsel="${esc(v.id)}">
-          ${esc(v.plate)}${v.status === 'on_sale' ? ' · 판매중' : ''}
-        </button>`,
-      )
+      .map((v) => {
+        const year = shortYearLabel(v.year);
+        return `<button type="button" class="chip-btn ch-veh ${v.id === selected?.id ? 'active' : ''}" data-vsel="${esc(v.id)}">
+          <span class="ch-veh-top">
+            <span class="ch-veh-plate">${esc(v.plate)}</span>
+            ${year ? `<span class="ch-veh-year">${esc(year)}</span>` : ''}
+            ${v.status === 'on_sale' ? '<span class="ch-veh-tag">판매중</span>' : ''}
+          </span>
+          <span class="ch-veh-sub">${esc(modelLabel(v))}</span>
+        </button>`;
+      })
       .join('')}
   </div>`;
 }
 
 function summaryCard(vehicle, summary) {
   const percent = summary.total ? Math.round((summary.posted / summary.total) * 100) : 0;
+  const year = yearLabel(vehicle.year);
   return `<section class="card ch-sum">
     <div class="ch-sum-top">
       <div>
-        <div class="card-title">📢 ${esc(vehicle.plate)} 홍보 등록</div>
-        <div class="ch-sum-model">${esc(vehicle.model || '차명 미등록')}${vehicle.sale?.price ? ` · ${esc(manWon(vehicle.sale.price))}` : ''}</div>
+        <div class="card-title">📢 ${esc(vehicle.plate)} 홍보 등록${year ? `<span class="ch-sum-year">${esc(year)}</span>` : ''}</div>
+        <div class="ch-sum-model">${esc(modelLabel(vehicle))}${vehicle.sale?.price ? ` · ${esc(manWon(vehicle.sale.price))}` : ''}</div>
       </div>
       <div class="ch-score"><b>${summary.posted}</b><span>/${summary.total}</span><em>완료</em></div>
     </div>
@@ -377,6 +387,9 @@ export function mount(root, ctx) {
       ctx.refresh();
     }),
   );
+
+  // 다시 그린 뒤에도 고른 차량이 칩 줄 밖으로 밀려나 있지 않도록 그 칩을 가운데로 옮깁니다.
+  root.querySelector('.ch-veh.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 
   root.querySelectorAll('[data-edit]').forEach((btn) =>
     btn.addEventListener('click', () => {
