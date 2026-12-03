@@ -40,8 +40,11 @@ body {
   background: #e9edf4;
   color: var(--ink);
   font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: 18px;
+  line-height: 1.5;
+  /* 한글 단어가 중간에서 끊기지 않게 하고, 긴 번호·주소만 필요할 때 끊습니다. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -59,7 +62,7 @@ a {
   margin: 0 auto;
   min-height: 100vh;
   background: var(--bg);
-  padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
   position: relative;
   box-shadow: 0 0 40px rgba(15, 42, 74, 0.08);
 }
@@ -73,7 +76,7 @@ a {
 }
 
 .small {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .pos {
@@ -107,35 +110,35 @@ a {
 }
 
 .hero-logo {
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 12px;
-  font-size: 20px;
+  font-size: 23px;
 }
 
 .hero-title {
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.3px;
 }
 
 .hero-date {
-  font-size: 12px;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.72);
   margin-top: 2px;
 }
 
 .hero-link {
-  font-size: 12.5px;
+  font-size: 14.5px;
   font-weight: 700;
   color: #fff;
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  padding: 8px 12px;
+  padding: 9px 12px;
   border-radius: 10px;
   white-space: nowrap;
 }
@@ -148,7 +151,7 @@ a {
 }
 
 .hero-chips span {
-  font-size: 12px;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.85);
   background: rgba(255, 255, 255, 0.1);
   border-radius: 999px;
@@ -171,14 +174,14 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--muted);
   margin-bottom: 8px;
 }
 
 .eyebrow {
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--green);
@@ -186,7 +189,7 @@ a {
 }
 
 .page-title {
-  font-size: 24px;
+  font-size: 27.5px;
   font-weight: 800;
   letter-spacing: -0.6px;
   margin: 6px 0 0;
@@ -197,7 +200,7 @@ a {
 }
 
 .page-sub {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--muted);
   margin: 4px 0 0;
 }
@@ -222,19 +225,19 @@ a {
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 17px;
   box-shadow: var(--shadow);
 }
 
 .card-title {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.2px;
 }
 
 .card-text {
   margin: 8px 0 0;
-  font-size: 14px;
+  font-size: 16px;
   color: #35435a;
   white-space: pre-wrap;
 }
@@ -251,7 +254,7 @@ a {
   background: none;
   border: 0;
   color: var(--blue);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   padding: 2px;
   cursor: pointer;
@@ -289,7 +292,7 @@ a {
 }
 
 .alert-kind {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 4px 7px;
   border-radius: 7px;
@@ -311,25 +314,25 @@ a {
 }
 
 .alert-plate {
-  font-size: 14.5px;
+  font-size: 16.5px;
   font-weight: 800;
 }
 
 .alert-meta {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.35;
 }
 
 .pill {
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   border-radius: 999px;
-  padding: 3px 9px;
+  padding: 4px 10px;
 }
 
 .pill.danger {
@@ -343,10 +346,10 @@ a {
 }
 
 .chip {
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   border-radius: 8px;
-  padding: 3px 8px;
+  padding: 4px 9px;
   background: #eef1f6;
   color: var(--muted);
   white-space: nowrap;
@@ -373,9 +376,9 @@ a {
 }
 
 .badge {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
-  padding: 3px 8px;
+  padding: 4px 9px;
   border-radius: 7px;
   background: #eef1f6;
   color: var(--muted);
@@ -424,7 +427,7 @@ a {
 
 .empty-line {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--muted);
 }
 
@@ -441,7 +444,7 @@ a {
   border: 1px solid var(--line);
   border-top: 3px solid var(--green);
   border-radius: 14px;
-  padding: 13px 13px 11px;
+  padding: 14px 14px 12px;
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
@@ -476,32 +479,32 @@ a {
 }
 
 .module-code {
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--muted);
 }
 
 .module-icon {
-  font-size: 19px;
+  font-size: 22px;
 }
 
 .module-title {
-  font-size: 15.5px;
+  font-size: 18.5px;
   font-weight: 800;
   letter-spacing: -0.35px;
   color: #10213c;
 }
 
 .module-desc {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   line-height: 1.4;
   flex: 1;
 }
 
 .module-foot {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--green);
   display: flex;
@@ -534,33 +537,40 @@ a {
 
 /* ---------- 요약 카드 ---------- */
 
+/* 이번 달 요약: 세 칸으로 나누면 금액이 길 때 줄이 바뀌어, 이름과 금액을 한 줄에 놓습니다. */
 .mini-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: 1fr;
+  gap: 6px;
 }
 
 .mini {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
   background: #f7f9fc;
   border-radius: 12px;
-  padding: 10px;
+  padding: 9px 13px;
 }
 
 .mini span {
   display: block;
-  font-size: 11.5px;
+  font-size: 14.5px;
   color: var(--muted);
+  flex: none;
 }
 
 .mini b {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.3px;
+  text-align: right;
 }
 
 .mini em {
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--muted);
   margin-left: 1px;
@@ -595,13 +605,13 @@ a {
 }
 
 .stat-label {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   font-weight: 600;
 }
 
 .stat-value {
-  font-size: 21px;
+  font-size: 24.5px;
   font-weight: 800;
   letter-spacing: -0.6px;
   margin-top: 3px;
@@ -610,7 +620,7 @@ a {
 
 .stat-value em {
   font-style: normal;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--muted);
   margin-left: 2px;
@@ -621,7 +631,7 @@ a {
 }
 
 .stat-sub {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 4px;
   line-height: 1.35;
@@ -641,7 +651,7 @@ a {
   gap: 10px;
   padding: 8px 0;
   border-bottom: 1px solid #f0f3f8;
-  font-size: 13.5px;
+  font-size: 15.5px;
 }
 
 .kv-row:last-child {
@@ -651,7 +661,7 @@ a {
 .kv-label {
   color: var(--muted);
   flex: none;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .kv-value {
@@ -664,7 +674,7 @@ a {
   white-space: pre-wrap;
   text-align: left;
   font-weight: 500;
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: #3c4b62;
   flex: 1;
 }
@@ -698,7 +708,7 @@ a {
 }
 
 .form-block-title {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--navy);
   padding-bottom: 8px;
@@ -725,6 +735,19 @@ a {
   gap: 10px;
 }
 
+/* 글자를 키운 뒤: 두 칸 안의 선택 상자는 고른 값이 잘리지 않게 한 줄을 다 씁니다. */
+.grid-2 > .field:has(select.input) {
+  grid-column: 1 / -1;
+}
+
+/* 날짜·시간 입력은 형식 글자가 길어 조금 작게(16px) 쓰고 좌우 여백을 줍니다. */
+.input[type='date'],
+.input[type='datetime-local'],
+.input[type='time'] {
+  font-size: 16px;
+  padding: 11px 10px;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -733,7 +756,7 @@ a {
 }
 
 .field-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: #46566d;
 }
@@ -743,7 +766,7 @@ a {
 }
 
 .field-hint {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -754,7 +777,7 @@ a {
   border-radius: 10px;
   background: #fbfcfe;
   padding: 11px 12px;
-  font-size: 15px;
+  font-size: 18px;
   font-family: inherit;
   color: var(--ink);
   appearance: none;
@@ -793,7 +816,7 @@ textarea.input {
 .calc-head {
   background: var(--green-soft);
   color: #0a6b4a;
-  font-size: 12.5px;
+  font-size: 14.5px;
   font-weight: 800;
   padding: 9px 14px;
   border-radius: 10px;
@@ -819,7 +842,7 @@ textarea.input {
 }
 
 .calc-label {
-  font-size: 13.5px;
+  font-size: 15.5px;
   color: #33425a;
   font-weight: 600;
 }
@@ -828,27 +851,27 @@ textarea.input {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 13.5px;
+  font-size: 15.5px;
   font-weight: 600;
   color: #33425a;
   cursor: pointer;
 }
 
-.check input {
-  width: 19px;
-  height: 19px;
+.check input[type='checkbox'] {
+  width: 21px;
+  height: 21px;
   accent-color: var(--navy);
   flex: none;
 }
 
 .check small {
-  font-size: 10.5px;
+  font-size: 12.5px;
   color: var(--muted);
   font-weight: 600;
 }
 
 .amt {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.3px;
   color: var(--ink);
@@ -856,18 +879,18 @@ textarea.input {
 }
 
 .inline-money {
-  width: 118px;
+  width: 124px;
   text-align: right;
   padding: 8px 10px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .inline-rate {
-  width: 64px;
+  width: 72px;
   display: inline-block;
   padding: 4px 6px;
-  font-size: 13px;
+  font-size: 15px;
   text-align: right;
   margin: 0 2px;
 }
@@ -880,7 +903,7 @@ textarea.input {
   color: #fff;
   border-radius: 12px;
   padding: 16px 18px;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 800;
 }
 
@@ -889,13 +912,13 @@ textarea.input {
 }
 
 .total-bar b {
-  font-size: 20px;
+  font-size: 23px;
   letter-spacing: -0.4px;
 }
 
 .center-note {
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--blue);
   background: var(--blue-soft);
   border-radius: 10px;
@@ -918,7 +941,7 @@ textarea.input {
 .note-list {
   margin: 8px 0 0;
   padding-left: 16px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: #6b5a2e;
   line-height: 1.6;
   display: flex;
@@ -931,14 +954,14 @@ textarea.input {
 }
 
 .hint-text {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   margin: 8px 0 0;
   line-height: 1.5;
 }
 
 .inline-note {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--blue);
   background: var(--blue-soft);
   border-radius: 10px;
@@ -957,7 +980,7 @@ textarea.input {
   background: var(--white);
   color: #24334b;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   padding: 11px 15px;
   border-radius: 11px;
@@ -987,7 +1010,7 @@ textarea.input {
 
 .btn.small {
   padding: 8px 11px;
-  font-size: 12.5px;
+  font-size: 14.5px;
   border-radius: 9px;
 }
 
@@ -1007,10 +1030,10 @@ textarea.input {
 .icon-btn {
   border: 1px solid var(--line-strong);
   background: #fff;
-  border-radius: 9px;
-  width: 34px;
-  height: 34px;
-  font-size: 14px;
+  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  font-size: 17px;
   color: var(--muted);
   cursor: pointer;
   flex: none;
@@ -1020,7 +1043,7 @@ textarea.input {
   background: none;
   border: 0;
   color: var(--blue);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   padding: 2px 0;
   cursor: pointer;
@@ -1047,7 +1070,7 @@ textarea.input {
 .input.search {
   background: #fff;
   padding: 11px 14px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .chips {
@@ -1067,7 +1090,7 @@ textarea.input {
   background: #fff;
   color: #46566d;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14.5px;
   font-weight: 700;
   padding: 7px 12px;
   border-radius: 999px;
@@ -1086,9 +1109,9 @@ textarea.input {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
-  max-width: 184px;
-  padding: 8px 12px 9px;
+  gap: 4px;
+  max-width: 210px;
+  padding: 9px 13px 10px;
   border-radius: 12px;
   text-align: left;
 }
@@ -1101,7 +1124,7 @@ textarea.input {
 }
 
 .ch-veh-plate {
-  font-size: 13.5px;
+  font-size: 15.5px;
   font-weight: 800;
   letter-spacing: -0.2px;
   white-space: nowrap;
@@ -1112,7 +1135,7 @@ textarea.input {
   border-radius: 999px;
   background: #e6f4ee;
   color: #0f8f63;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1.2;
   white-space: nowrap;
@@ -1122,7 +1145,7 @@ textarea.input {
   display: block;
   max-width: 100%;
   overflow: hidden;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--muted);
   text-overflow: ellipsis;
@@ -1134,7 +1157,7 @@ textarea.input {
   border-radius: 999px;
   background: #eef1f6;
   color: #46566d;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1.2;
   white-space: nowrap;
@@ -1164,7 +1187,7 @@ textarea.input {
   border: 1px solid var(--line-strong);
   background: #fff;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14.5px;
   font-weight: 700;
   color: #46566d;
   padding: 9px 13px;
@@ -1182,7 +1205,7 @@ textarea.input {
 /* ---------- 차량 목록 ---------- */
 
 .stock-count {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   font-weight: 700;
   padding: 2px 2px 6px;
@@ -1206,14 +1229,14 @@ textarea.input {
 }
 
 .plate {
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: 0.5px;
   color: #0f213c;
 }
 
 .stock-model {
-  font-size: 13px;
+  font-size: 15px;
   color: #45566e;
   margin-top: 3px;
 }
@@ -1231,12 +1254,12 @@ textarea.input {
   margin-top: 10px;
   padding-top: 9px;
   border-top: 1px solid #f0f3f8;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
 }
 
 .stock-money b {
-  font-size: 13px;
+  font-size: 15px;
   color: #1d2a41;
   margin-left: 3px;
   letter-spacing: -0.2px;
@@ -1276,12 +1299,12 @@ textarea.input {
 }
 
 .record-title {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .tag {
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--muted);
   background: #f0f3f8;
@@ -1291,13 +1314,13 @@ textarea.input {
 }
 
 .record-meta {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   margin-top: 3px;
 }
 
 .record-memo {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: #5a6a80;
   margin-top: 4px;
   line-height: 1.45;
@@ -1309,7 +1332,7 @@ textarea.input {
 }
 
 .record-cost {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -1336,17 +1359,17 @@ textarea.input {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .deal-date {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .deal-vehicle {
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: #55657c;
   margin-top: 4px;
 }
@@ -1367,12 +1390,12 @@ textarea.input {
 }
 
 .deal-grid span {
-  font-size: 10.5px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
 .deal-grid b {
-  font-size: 12.5px;
+  font-size: 14.5px;
   font-weight: 800;
   letter-spacing: -0.2px;
 }
@@ -1382,11 +1405,11 @@ textarea.input {
 }
 
 .deal-profit b {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .deal-memo {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: #5a6a80;
   background: #f7f9fc;
   border-radius: 8px;
@@ -1404,51 +1427,89 @@ textarea.input {
   flex: 1;
 }
 
+/* 견적 카드의 네 버튼(열기·인쇄·JPG·삭제)은 글자를 키우면 한 줄에 다 들어가지 않아 두 줄로 놓습니다. */
+.quote-actions {
+  flex-wrap: wrap;
+}
+
+.quote-actions .btn {
+  flex: 1 1 calc(50% - 3px);
+  white-space: nowrap;
+}
+
 .live-sum {
   display: flex;
   gap: 16px;
   background: #f7f9fc;
   border-radius: 10px;
   padding: 10px 12px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 
 .live-sum b {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--ink);
   margin-left: 4px;
 }
 
 /* ---------- 판매 견적 항목 ---------- */
 
-.item-head,
+/* 항목 한 줄: 이름은 한 줄을 다 쓰고, 수량·단가·삭제는 그 아래 줄에 놓습니다.
+   (글자를 키우면 좁은 칸에서 이름이 잘려 보이던 것을 풀었습니다.) */
 .item-row {
   display: grid;
-  grid-template-columns: 1fr 58px 88px 30px;
+  grid-template-columns: 84px minmax(0, 1fr) 40px;
+  grid-template-areas:
+    'name name name'
+    'qty price del';
   gap: 6px;
-  align-items: center;
+  align-items: end;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--line);
 }
 
-.item-head {
-  font-size: 10.5px;
-  color: var(--muted);
+.item-row:last-child {
+  margin-bottom: 4px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.item-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.item-cell-label {
+  font-size: 12.5px;
   font-weight: 700;
-  padding: 4px 2px;
-  text-align: center;
+  color: var(--muted);
 }
 
-.item-head span:first-child {
-  text-align: left;
+.item-cell-name {
+  grid-area: name;
 }
 
-.item-row {
-  margin-bottom: 6px;
+.item-row .item-cell:nth-of-type(2) {
+  grid-area: qty;
+}
+
+.item-row .item-cell:nth-of-type(3) {
+  grid-area: price;
+}
+
+.item-row .icon-btn {
+  grid-area: del;
+  width: 40px;
+  height: 40px;
 }
 
 .item-row .input {
-  padding: 9px 8px;
-  font-size: 13.5px;
+  padding: 9px 10px;
+  font-size: 15.5px;
 }
 
 .item-qty,
@@ -1459,7 +1520,7 @@ textarea.input {
 .subtotal {
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: #3c4b62;
   padding-top: 8px;
@@ -1502,7 +1563,7 @@ textarea.input {
 }
 
 .bar-label {
-  font-size: 10.5px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
@@ -1517,12 +1578,12 @@ textarea.input {
   justify-content: space-between;
   align-items: baseline;
   padding: 4px 4px 0;
-  font-size: 13px;
+  font-size: 15px;
   color: #33425a;
 }
 
 .month-head span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   font-weight: 700;
 }
@@ -1550,21 +1611,21 @@ textarea.input {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14.5px;
+  font-size: 16.5px;
 }
 
 .quote-date {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 
 .quote-vehicle {
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: #55657c;
 }
 
 .quote-total {
-  font-size: 18px;
+  font-size: 21.5px;
   font-weight: 800;
   letter-spacing: -0.4px;
   margin-top: 3px;
@@ -1582,16 +1643,16 @@ textarea.input {
 }
 
 .empty-icon {
-  font-size: 32px;
+  font-size: 36px;
 }
 
 .empty-title {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 800;
 }
 
 .empty-desc {
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: var(--muted);
   line-height: 1.5;
   max-width: 300px;
@@ -1623,9 +1684,12 @@ textarea.input {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 9px 0 8px;
-  font-size: 10px;
+  justify-content: center;
+  gap: 4px;
+  padding: 11px 0 9px;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: -0.2px;
   font-weight: 700;
   color: #8a97a8;
 }
@@ -1635,7 +1699,8 @@ textarea.input {
 }
 
 .tabbar .tab-icon {
-  font-size: 19px;
+  font-size: 27px;
+  line-height: 1.1;
   filter: grayscale(0.35);
   opacity: 0.75;
 }
@@ -1682,7 +1747,7 @@ textarea.input {
 
 .sheet-head h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 800;
 }
 
@@ -1733,11 +1798,11 @@ textarea.input {
   right: 0;
   margin: 0 auto;
   width: fit-content;
-  bottom: calc(88px + env(safe-area-inset-bottom));
+  bottom: calc(100px + env(safe-area-inset-bottom));
   transform: translateY(10px);
   background: #10213c;
   color: #fff;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   padding: 11px 16px;
   border-radius: 12px;
@@ -1762,10 +1827,10 @@ textarea.input {
   right: 0;
   margin: 0 auto;
   width: fit-content;
-  bottom: calc(78px + env(safe-area-inset-bottom));
+  bottom: calc(92px + env(safe-area-inset-bottom));
   background: var(--navy);
   color: #fff;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   padding: 7px 13px;
   border-radius: 999px;
@@ -1929,18 +1994,25 @@ textarea.input {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+/* 차번호·제목이 길어지면 완료 수는 아래 줄 오른쪽으로 내려 제목이 잘리지 않게 합니다. */
+.ch-sum-top > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .ch-sum-model {
   margin-top: 3px;
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: var(--muted);
 }
 
 .ch-sum-year {
   margin-left: 6px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0;
   color: var(--muted);
@@ -1950,25 +2022,26 @@ textarea.input {
   display: flex;
   align-items: baseline;
   gap: 1px;
+  margin-left: auto;
   color: var(--navy);
   white-space: nowrap;
 }
 
 .ch-score b {
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.5px;
 }
 
 .ch-score span {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--muted);
 }
 
 .ch-score em {
   margin-left: 3px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-style: normal;
   font-weight: 700;
   color: var(--muted);
@@ -2000,13 +2073,13 @@ textarea.input {
   flex-wrap: wrap;
   gap: 4px 10px;
   margin: 10px 2px 8px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--muted);
 }
 
 .ch-hint {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
 }
 
@@ -2041,7 +2114,7 @@ textarea.input {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--ink);
   line-height: 1.35;
@@ -2049,7 +2122,7 @@ textarea.input {
 
 .ch-meta {
   margin-top: 5px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   word-break: break-all;
 }
@@ -2070,7 +2143,7 @@ textarea.input {
 
 .ch-memo {
   margin-top: 5px;
-  font-size: 12.5px;
+  font-size: 14.5px;
   color: #46566d;
   line-height: 1.45;
 }
@@ -2095,7 +2168,7 @@ textarea.input {
 }
 
 .ch-copy-text {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
   white-space: pre-wrap;
   resize: vertical;

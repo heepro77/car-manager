@@ -17,9 +17,12 @@ function rowsHtml(kind) {
   return rows
     .map(
       (r, i) => `<div class="item-row">
-      <input class="input item-name" data-row="${kind}" data-i="${i}" data-f="name" value="${esc(r.name || '')}" placeholder="항목명 (예: 순정 내비게이션)">
-      <input class="input item-qty" type="number" inputmode="numeric" data-row="${kind}" data-i="${i}" data-f="qty" value="${num(r.qty) || 1}" placeholder="수량">
-      <input class="input item-price" type="text" inputmode="numeric" data-money data-row="${kind}" data-i="${i}" data-f="price" value="${r.price !== undefined && r.price !== null && r.price !== '' ? plain(r.price) : ''}" placeholder="단가">
+      <label class="item-cell item-cell-name"><span class="item-cell-label">항목</span>
+        <input class="input item-name" data-row="${kind}" data-i="${i}" data-f="name" value="${esc(r.name || '')}" placeholder="항목명 (예: 순정 내비게이션)"></label>
+      <label class="item-cell"><span class="item-cell-label">수량</span>
+        <input class="input item-qty" type="number" inputmode="numeric" data-row="${kind}" data-i="${i}" data-f="qty" value="${num(r.qty) || 1}" placeholder="수량"></label>
+      <label class="item-cell"><span class="item-cell-label">단가</span>
+        <input class="input item-price" type="text" inputmode="numeric" data-money data-row="${kind}" data-i="${i}" data-f="price" value="${r.price !== undefined && r.price !== null && r.price !== '' ? plain(r.price) : ''}" placeholder="단가"></label>
       <button type="button" class="icon-btn" data-remove="${kind}" data-i="${i}" aria-label="항목 삭제">✕</button>
     </div>`,
     )
@@ -55,7 +58,6 @@ export function render({ query }) {
         <div class="card-title">순정차 항목</div>
         <button type="button" class="btn small" data-add="stock">+ 추가</button>
       </div>
-      <div class="item-head"><span>항목</span><span>수량</span><span>단가</span><span></span></div>
       <div id="rows-stock" class="item-rows">${rowsHtml('stock')}</div>
       <div class="subtotal"><span>순정차 합계</span><b id="stock-total">${money(est.stockTotal)}</b></div>
     </div>
@@ -65,7 +67,6 @@ export function render({ query }) {
         <div class="card-title">특장 항목</div>
         <button type="button" class="btn small" data-add="custom">+ 추가</button>
       </div>
-      <div class="item-head"><span>항목</span><span>수량</span><span>단가</span><span></span></div>
       <div id="rows-custom" class="item-rows">${rowsHtml('custom')}</div>
       <div class="subtotal"><span>특장 합계</span><b id="custom-total">${money(est.customTotal)}</b></div>
     </div>

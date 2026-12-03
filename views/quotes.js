@@ -42,7 +42,7 @@ export function render() {
                 </div>
                 <div class="quote-vehicle">${esc(q.vehicle || '차량 정보 없음')}</div>
                 <div class="quote-total">${comma(q.total)}원</div>
-                <div class="deal-actions">
+                <div class="deal-actions quote-actions">
                   <a class="btn small" href="${k.href}?q=${esc(q.id)}">열기</a>
                   <button class="btn small" data-print="${esc(q.id)}">🖨 인쇄</button>
                   <button class="btn small" data-jpg="${esc(q.id)}">JPG</button>
