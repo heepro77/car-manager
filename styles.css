@@ -23,6 +23,8 @@
   --gold: #c9a24a;
   --shadow: 0 1px 2px rgba(16, 32, 58, 0.05), 0 8px 20px rgba(16, 32, 58, 0.05);
   --radius: 16px;
+  /* 하단 탭바 높이 — 본문 여백·토스트 위치가 같이 따라갑니다. */
+  --tabbar-h: 58px;
 }
 
 * {
@@ -62,7 +64,7 @@ a {
   margin: 0 auto;
   min-height: 100vh;
   background: var(--bg);
-  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--tabbar-h) + 22px + env(safe-area-inset-bottom));
   position: relative;
   box-shadow: 0 0 40px rgba(15, 42, 74, 0.08);
 }
@@ -1681,33 +1683,39 @@ textarea.input {
 }
 
 .tabbar a {
+  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 11px 0 9px;
-  font-size: 12px;
+  height: var(--tabbar-h);
+  padding: 0 2px;
+  font-size: 18px;
   line-height: 1;
-  letter-spacing: -0.2px;
-  font-weight: 700;
-  color: #8a97a8;
+  letter-spacing: -0.4px;
+  font-weight: 800;
+  color: #8693a5;
+  text-align: center;
+}
+
+.tabbar .tab-label {
+  display: block;
+  white-space: nowrap;
 }
 
 .tabbar a.active {
   color: var(--navy);
 }
 
-.tabbar .tab-icon {
-  font-size: 27px;
-  line-height: 1.1;
-  filter: grayscale(0.35);
-  opacity: 0.75;
-}
-
-.tabbar a.active .tab-icon {
-  filter: none;
-  opacity: 1;
+/* 활성 탭은 글자 색과 윗줄로 구분합니다. */
+.tabbar a.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--navy);
 }
 
 /* ---------- 시트 ---------- */
@@ -1798,7 +1806,7 @@ textarea.input {
   right: 0;
   margin: 0 auto;
   width: fit-content;
-  bottom: calc(100px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom));
   transform: translateY(10px);
   background: #10213c;
   color: #fff;
@@ -1827,7 +1835,7 @@ textarea.input {
   right: 0;
   margin: 0 auto;
   width: fit-content;
-  bottom: calc(92px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h) + 8px + env(safe-area-inset-bottom));
   background: var(--navy);
   color: #fff;
   font-size: 13.5px;

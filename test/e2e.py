@@ -206,6 +206,33 @@ def main():
         page.wait_for_timeout(500)
         check('설정 화면', '백업' in page.inner_text('.page-body'))
 
+        # 9b. 하단 탭바: 아이콘 없이 6칸 글자만 (2026-12-03 저녁)
+        bar = page.evaluate(
+            """() => {
+              const bar = document.querySelector('.tabbar');
+              const links = [...bar.querySelectorAll('a')];
+              const rects = links.map((a) => a.getBoundingClientRect());
+              return {
+                count: links.length,
+                labels: links.map((a) => a.innerText.trim()),
+                icons: bar.querySelectorAll('.tab-icon, img, svg').length,
+                fontSize: parseFloat(getComputedStyle(links[0]).fontSize),
+                height: bar.getBoundingClientRect().height,
+                overlap: rects.some((r, i) => i > 0 && r.left < rects[i - 1].right - 0.5),
+                clipped: links.some((a) => a.scrollWidth > a.clientWidth + 1),
+                docOverflow: document.documentElement.scrollWidth - window.innerWidth,
+              };
+            }"""
+        )
+        check('하단 탭 6칸', bar['count'] == 6, str(bar['count']))
+        check('하단 탭 아이콘 0개', bar['icons'] == 0, str(bar['icons']))
+        check('하단 탭 글자 18px', bar['fontSize'] >= 18, str(bar['fontSize']))
+        check(
+            '하단 탭 겹침·잘림·가로 넘침 없음',
+            not bar['overlap'] and not bar['clipped'] and bar['docOverflow'] == 0,
+            f"overlap={bar['overlap']} clipped={bar['clipped']} overflow={bar['docOverflow']}",
+        )
+
         # 10. 채널 관리 — 차량별 홍보 현황
         page.on('dialog', lambda d: d.accept())
         page.goto(f'http://127.0.0.1:{PORT}/index.html#/channels', wait_until='networkidle')
