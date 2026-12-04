@@ -430,6 +430,109 @@ def main():
         seed_ver = int(re.search(r'CHANNEL_SEED_VERSION\s*=\s*(\d+)', open(os.path.join(ROOT, 'channels.js'), encoding='utf-8').read()).group(1))
         check('이전 기기 병합: 시드 판·게시 상태 저장', migrated['v'] == seed_ver and migrated['p'] == 22 and migrated['price'] == 15900000, str(migrated))
 
+        # 12. 뒤로가기 — 시트 → 직전 화면 → 홈 종료 가드 (2026-12-04)
+        page.goto(f'http://127.0.0.1:{PORT}/index.html#/home', wait_until='networkidle')
+        page.wait_for_timeout(500)
+
+        # 홈에서 뒤로가기: 앱이 닫히지 않고 안내만
+        page.go_back()
+        page.wait_for_timeout(450)
+        check('홈 뒤로가기: 앱 유지', page.locator('.hero-title').count() == 1, page.url)
+        check(
+            '홈 뒤로가기: 종료 안내',
+            '한 번 더 누르면 종료됩니다' in page.inner_text('#toast'),
+            page.inner_text('#toast'),
+        )
+        page.screenshot(path=f'{SHOTS}/07-뒤로가기-홈가드.png')
+
+        # 상세 → 목록 → 홈
+        page.goto(f'http://127.0.0.1:{PORT}/index.html#/stock', wait_until='networkidle')
+        page.wait_for_timeout(450)
+        page.click('.stock-item')
+        page.wait_for_timeout(450)
+        check('뒤로가기 준비: 차량 상세', page.locator('.page-title').count() == 1, page.url)
+        page.go_back()
+        page.wait_for_timeout(550)
+        check(
+            '상세에서 뒤로 → 차량 목록',
+            page.url.endswith('#/stock') and page.locator('.stock-item').count() > 0,
+            page.url,
+        )
+        page.go_back()
+        page.wait_for_timeout(550)
+        check('목록에서 뒤로 → 홈', page.locator('.hero-title').count() == 1, page.url)
+        page.go_back()
+        page.wait_for_timeout(450)
+        check(
+            '홈에서 한 번 더 → 안내 후 유지',
+            page.locator('.hero-title').count() == 1 and '한 번 더 누르면 종료됩니다' in page.inner_text('#toast'),
+            page.url,
+        )
+        page.screenshot(path=f'{SHOTS}/08-뒤로가기-상세-목록-홈.png')
+
+        # 스크롤: 목록에서 보던 자리로 돌아온다
+        page.goto(f'http://127.0.0.1:{PORT}/index.html#/stock', wait_until='networkidle')
+        page.wait_for_timeout(450)
+        page.evaluate('window.scrollTo(0, 600)')
+        page.wait_for_timeout(200)
+        page.click('.stock-item')
+        page.wait_for_timeout(450)
+        page.go_back()
+        page.wait_for_timeout(600)
+        restored = page.evaluate('window.scrollY')
+        check('뒤로가기: 보던 스크롤 위치', restored > 300, str(restored))
+
+        # 모달(시트)을 열고 뒤로가기 → 시트만 닫히고 화면은 그대로
+        page.click('.stock-item')
+        page.wait_for_timeout(450)
+        detail_url = page.url
+        page.click('[data-act="add-record"]')
+        page.wait_for_timeout(350)
+        check('뒤로가기 준비: 정비 시트 열림', page.locator('.sheet-backdrop').count() == 1)
+        page.go_back()
+        page.wait_for_timeout(550)
+        check(
+            '시트에서 뒤로 → 시트만 닫힘',
+            page.locator('.sheet-backdrop').count() == 0 and page.url == detail_url,
+            page.url,
+        )
+        check(
+            '시트 닫힌 뒤 상세 화면 유지',
+            page.locator('.page-title').count() == 1
+            and not page.evaluate("() => document.body.classList.contains('sheet-open')"),
+            page.inner_text('.page-title'),
+        )
+        page.screenshot(path=f'{SHOTS}/09-뒤로가기-시트닫힘.png')
+
+        # 시트를 ✕로 닫으면 히스토리에 쌓이지 않고, 다음 뒤로가기는 직전 화면으로
+        before_len = page.evaluate('history.length')
+        for _ in range(3):
+            page.click('[data-act="add-record"]')
+            page.wait_for_timeout(220)
+            page.click('[data-sheet-close]')
+            page.wait_for_timeout(280)
+        after_len = page.evaluate('history.length')
+        check('시트 열고 닫기 반복: 히스토리 안 쌓임', after_len - before_len <= 1, f'{before_len}→{after_len}')
+        page.go_back()
+        page.wait_for_timeout(600)
+        check('시트 ✕로 닫은 뒤 뒤로 → 차량 목록', page.url.endswith('#/stock'), page.url)
+        page.screenshot(path=f'{SHOTS}/10-뒤로가기-시트닫고-목록.png')
+
+        # 시트 안에서 삭제 → 시트 닫기와 목록 이동이 겹쳐도 목록으로 간다
+        page.click('.stock-item')
+        page.wait_for_timeout(450)
+        count_before = page.evaluate("() => JSON.parse(localStorage.getItem('carmanager.v2')).vehicles.length")
+        page.click('[data-act="status"]')
+        page.wait_for_timeout(350)
+        page.click('[data-hard-delete]')
+        page.wait_for_timeout(900)
+        count_after = page.evaluate("() => JSON.parse(localStorage.getItem('carmanager.v2')).vehicles.length")
+        check(
+            '시트에서 삭제 → 차량 목록으로 이동',
+            page.url.endswith('#/stock') and count_after == count_before - 1 and page.locator('.sheet-backdrop').count() == 0,
+            f'{page.url} {count_before}→{count_after}',
+        )
+
         # 콘솔 오류 확인 (Supabase 네트워크 실패는 제외)
         real = [e for e in errors if 'supabase' not in e.lower() and 'Failed to load resource' not in e]
         check('콘솔 오류 없음', not real, ' | '.join(real[:4]))

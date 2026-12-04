@@ -42,11 +42,28 @@ export function toast(msg) {
 }
 
 /* ---------- 바텀시트 ---------- */
+// 시트를 열고 닫을 때 app.js 에 알려(history 항목·뒤로가기 처리) 화면과 히스토리가 어긋나지 않게 합니다.
 
 let sheetEl = null;
 
+function notifySheet(name, detail = {}) {
+  document.dispatchEvent(new CustomEvent(`sheet:${name}`, { detail }));
+}
+
+/** 시트(모달)가 열려 있는지 */
+export function isSheetOpen() {
+  return !!sheetEl;
+}
+
+function removeSheet() {
+  if (sheetEl) sheetEl.remove();
+  sheetEl = null;
+  document.body.classList.remove('sheet-open');
+}
+
 export function openSheet({ title, body, footer = '', onMount, size = '' }) {
-  closeSheet();
+  const replacing = !!sheetEl; // 다른 시트 위에 새로 여는 경우
+  removeSheet();
   sheetEl = document.createElement('div');
   sheetEl.className = 'sheet-backdrop';
   sheetEl.innerHTML = `
@@ -64,14 +81,16 @@ export function openSheet({ title, body, footer = '', onMount, size = '' }) {
     if (e.target === sheetEl) closeSheet();
     if (e.target.closest('[data-sheet-close]')) closeSheet();
   });
+  if (!replacing) notifySheet('open');
   onMount?.(sheetEl);
   return sheetEl;
 }
 
-export function closeSheet() {
-  if (sheetEl) sheetEl.remove();
-  sheetEl = null;
-  document.body.classList.remove('sheet-open');
+/** 시트를 닫습니다. opts.viaBack 이면 뒤로가기로 닫힌 것(이미 히스토리 항목이 빠진 상태)입니다. */
+export function closeSheet({ viaBack = false } = {}) {
+  if (!sheetEl) return;
+  removeSheet();
+  notifySheet('close', { viaBack });
 }
 
 export function confirmAsk(message) {
