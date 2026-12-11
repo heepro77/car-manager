@@ -1,0 +1,19 @@
+{
+  "name": "차량 관리 (보기 전용)",
+  "short_name": "차량관리 보기",
+  "description": "대표님이 보내 준 차량 목록을 조회만 하는 화면입니다. 추가·수정·삭제는 되지 않습니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html?view=1#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f1f4f9",
+  "theme_color": "#0f2a4a",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

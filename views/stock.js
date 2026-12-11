@@ -15,6 +15,7 @@ import {
 } from '../store.js';
 import { toCSV } from '../calc.js';
 import { esc, toast, downloadCSV, printDoc, stamp } from '../ui.js';
+import { canEdit } from '../mode.js';
 import { pageHead, statCard, badge } from '../components.js';
 import { openVehicleSheet } from './forms.js';
 
@@ -73,7 +74,7 @@ function listHtml() {
     return `<div class="empty-state">
       <div class="empty-icon">🚗</div>
       <div class="empty-title">${ui.q ? '검색 결과가 없습니다' : '차량이 없습니다'}</div>
-      <div class="empty-desc">${ui.q ? '다른 차량번호나 차명으로 찾아보세요.' : '[+ 신규 등록]으로 차량을 추가해 보세요.'}</div>
+      <div class="empty-desc">${ui.q ? '다른 차량번호나 차명으로 찾아보세요.' : canEdit() ? '[+ 신규 등록]으로 차량을 추가해 보세요.' : '아직 등록된 차량이 없습니다.'}</div>
     </div>`;
   }
   return `<div class="stock-count">${list.length}대</div>${list.map(itemHtml).join('')}`;

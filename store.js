@@ -3,6 +3,7 @@
 // read/write/clear 세 가지만 가진 어댑터를 만들어 넘기면 됩니다.
 
 import { SEED } from './seed.js';
+import { VIEW_ONLY } from './mode.js';
 import {
   CHANNEL_SEED_VERSION,
   DEFAULT_COPY,
@@ -17,7 +18,16 @@ import {
 } from './channels.js';
 
 export const STORAGE_KEY = 'carmanager.v2';
+// 보기 전용 화면은 따로 저장합니다. 대표님 기기의 원본 저장소를 건드리지 않습니다.
+export const VIEW_STORAGE_KEY = 'carmanager.view.v2';
 export const SCHEMA_VERSION = 3;
+
+/** 보기 전용 링크로 저장을 시도할 때 (화면에서 이미 버튼을 치웠지만 코드에서도 막습니다) */
+function blocked(name) {
+  if (!VIEW_ONLY) return false;
+  console.warn(`[보기 전용] ${name}은(는) 실행하지 않습니다.`);
+  return true;
+}
 
 export const CATEGORIES = {
   passenger: { label: '승용·승합' },
@@ -375,6 +385,26 @@ function normQuote(raw = {}) {
   };
 }
 
+/** 보기 전용 첫 접속용 빈 상태 — 시드(예시) 차량을 넣지 않고 서버에서 받은 것만 보여 줍니다. */
+export function emptyState() {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    seededAt: '',
+    settings: {
+      showTrash: false,
+      channelSeedVersion: CHANNEL_SEED_VERSION,
+      copyVenue: DEFAULT_COPY.venue,
+      copyPhone: DEFAULT_COPY.phone,
+    },
+    vehicles: [],
+    records: [],
+    deals: [],
+    quotes: [],
+    channels: [],
+    promotions: [],
+  };
+}
+
 export function seedState() {
   const vehicles = SEED.vehicles.map(normVehicle);
   return {
@@ -457,7 +487,7 @@ export function parseImport(text) {
 /* ---------- 스토어 ---------- */
 
 export function createStore({ adapter, onChange } = {}) {
-  const a = adapter || new LocalAdapter();
+  const a = adapter || new LocalAdapter(VIEW_ONLY ? VIEW_STORAGE_KEY : STORAGE_KEY);
   let state = null;
 
   const listeners = new Set();
@@ -491,14 +521,22 @@ export function createStore({ adapter, onChange } = {}) {
 
     load() {
       const raw = a.read();
-      state = raw ? normalizeState(raw) : seedState();
-      if (!raw) {
-        a.write(state);
+      if (raw) {
+        state = normalizeState(raw);
+        // 새 채널 시드·가격 변경을 이미 쓰던 기기에도 한 번 합칩니다.
+        // (보기 전용은 채널을 다루지 않으므로 그대로 둡니다)
+        if (!VIEW_ONLY) {
+          const migrated = migrateChannels(state);
+          if (migrated.changed) a.write(state);
+        }
         return state;
       }
-      // 새 채널 시드·가격 변경을 이미 쓰던 기기에도 한 번 합칩니다.
-      const migrated = migrateChannels(state);
-      if (migrated.changed) a.write(state);
+      if (VIEW_ONLY) {
+        state = emptyState();
+        return state;
+      }
+      state = seedState();
+      a.write(state);
       return state;
     },
 
@@ -508,6 +546,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     resetToSeed() {
+      if (blocked('초기 데이터로 되돌리기')) return state;
       state = seedState();
       persist({ type: 'bulk' });
       return state;
@@ -542,6 +581,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     saveVehicle(input) {
+      if (blocked('차량 저장')) return null;
       const now = new Date().toISOString();
       if (input.id && store.getVehicle(input.id)) {
         const idx = state.vehicles.findIndex((v) => v.id === input.id);
@@ -562,6 +602,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     setStatus(id, status) {
+      if (blocked('상태 변경')) return null;
       const v = store.getVehicle(id);
       if (!v) return null;
       v.status = STATUS_LABEL[status] ? status : 'owned';
@@ -571,6 +612,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     deleteVehicle(id) {
+      if (blocked('차량 삭제')) return;
       state.vehicles = state.vehicles.filter((v) => v.id !== id);
       state.records = state.records.filter((r) => r.vehicleId !== id);
       persist({ type: 'delete-vehicle', id });
@@ -584,6 +626,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     saveRecord(input) {
+      if (blocked('정비 기록 저장')) return null;
       const now = new Date().toISOString();
       const rec = normRecord({ ...input, updatedAt: now });
       const idx = state.records.findIndex((r) => r.id === rec.id);
@@ -603,6 +646,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     deleteRecord(id) {
+      if (blocked('정비 기록 삭제')) return;
       state.records = state.records.filter((r) => r.id !== id);
       persist({ type: 'delete-record', id });
     },
@@ -622,6 +666,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     saveDeal(input) {
+      if (blocked('거래 저장')) return null;
       const now = new Date().toISOString();
       const deal = normDeal({ ...input, updatedAt: now });
       const idx = state.deals.findIndex((d) => d.id === deal.id);
@@ -632,6 +677,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     setDealDeleted(id, deleted) {
+      if (blocked('거래 삭제·복원')) return null;
       const d = store.getDeal(id);
       if (!d) return null;
       d.deleted = !!deleted;
@@ -641,6 +687,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     purgeDeal(id) {
+      if (blocked('거래 영구 삭제')) return;
       state.deals = state.deals.filter((d) => d.id !== id);
       persist({ type: 'delete-deal', id });
     },
@@ -655,6 +702,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     saveQuote(input) {
+      if (blocked('견적 저장')) return null;
       const quote = normQuote({ ...input, id: input.id || newId('q') });
       const idx = state.quotes.findIndex((q) => q.id === quote.id);
       if (idx >= 0) state.quotes[idx] = quote;
@@ -664,6 +712,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     deleteQuote(id) {
+      if (blocked('견적 삭제')) return;
       state.quotes = state.quotes.filter((q) => q.id !== id);
       persist({ type: 'delete-quote', id });
     },
@@ -681,6 +730,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     saveChannel(input = {}) {
+      if (blocked('채널 저장')) return null;
       const now = new Date().toISOString();
       const exists = input.id ? store.getChannel(input.id) : null;
       const channel = normChannel({
@@ -699,6 +749,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     deleteChannel(id) {
+      if (blocked('채널 삭제')) return;
       state.channels = state.channels.filter((c) => c.id !== id);
       state.promotions = state.promotions.filter((p) => p.channelId !== id);
       persist({ type: 'channel-delete', id });
@@ -720,6 +771,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     savePromo(input = {}) {
+      if (blocked('홍보 상태 저장')) return null;
       const now = new Date().toISOString();
       const id = input.id || promoId(input.vehicleId, input.channelId);
       const promo = normPromo({ ...input, id, updatedAt: now });
@@ -740,6 +792,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     setSetting(key, value) {
+      if (blocked('설정 저장')) return;
       state.settings = { ...state.settings, [key]: value };
       persist({ type: 'settings' });
     },
@@ -771,6 +824,7 @@ export function createStore({ adapter, onChange } = {}) {
     },
 
     importState(next, mode = 'replace') {
+      if (blocked('백업 복원')) return state;
       if (mode === 'merge') {
         const ids = new Set(state.vehicles.map((v) => v.id));
         const rids = new Set(state.records.map((r) => r.id));

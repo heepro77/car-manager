@@ -14,6 +14,7 @@ import {
 } from '../store.js';
 import { dealSummary } from '../calc.js';
 import { esc } from '../ui.js';
+import { canEdit } from '../mode.js';
 import { moduleCard } from '../components.js';
 
 export function render() {
@@ -81,8 +82,12 @@ export function render() {
       ${moduleCard({ code: 'C', title: '수익 관리', desc: '매입·위탁·알선 거래 정산과 이익', href: '#/deals', tone: 'purple', icon: '💵' })}
       ${moduleCard({ code: 'D', title: '차량 현황', desc: `매입·판매·손익 종합 관리 (보유 ${sum.total}대)`, href: '#/stock', tone: 'red', icon: '🚚' })}
       ${moduleCard({ code: 'E', title: '차량판매 견적서', desc: '순정차·특장 항목 자유 입력', href: '#/sell', tone: 'orange', icon: '📝' })}
-      ${moduleCard({ code: 'F', title: '설정·백업', desc: 'JSON 백업·복원, 엑셀(CSV) 내보내기', href: '#/settings', tone: 'gray', icon: '⚙️' })}
-      ${moduleCard({ code: 'G', title: '채널 관리', desc: `차량별 홍보 채널 ${store.listChannels().length}곳 등록 현황·매물 글`, href: '#/channels', tone: 'blue', icon: '📢' })}
+      ${moduleCard({ code: 'F', title: canEdit() ? '설정·백업' : '설정', desc: canEdit() ? 'JSON 백업·복원, 엑셀(CSV) 내보내기' : '동기화 상태·데이터 현황', href: '#/settings', tone: 'gray', icon: '⚙️' })}
+      ${
+        canEdit()
+          ? moduleCard({ code: 'G', title: '채널 관리', desc: `차량별 홍보 채널 ${store.listChannels().length}곳 등록 현황·매물 글`, href: '#/channels', tone: 'blue', icon: '📢' })
+          : ''
+      }
     </div>
 
     <section class="card">

@@ -4,6 +4,7 @@
 // - 인터넷이 없어도 앱은 그대로 동작하고, 다음에 연결되면 밀린 내용을 올립니다.
 
 import { store } from './store.js';
+import { VIEW_ONLY } from './mode.js';
 
 export const SB_URL = 'https://jcwqckpeermclndcerqq.supabase.co';
 // publishable 키는 공개 페이지에 넣는 용도로 만들어진 키입니다.
@@ -178,6 +179,11 @@ function setStatus(patch) {
 /* ---------- 통신 ---------- */
 
 async function api(path, { method = 'GET', body, prefer = '', timeout = 12000 } = {}) {
+  // 보기 전용에서는 서버로 보내는 쓰기(POST·PATCH·DELETE)를 절대 하지 않습니다.
+  if (VIEW_ONLY && method !== 'GET') {
+    console.warn(`[보기 전용] 서버 쓰기(${method} ${path})를 막았습니다.`);
+    return null;
+  }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
   try {
@@ -221,6 +227,7 @@ const queue = new Map();
 let timer = null;
 
 function enqueue(table, row, op = 'upsert') {
+  if (VIEW_ONLY) return;
   queue.set(`${table}:${row.id}`, { table, row, op });
   clearTimeout(timer);
   timer = setTimeout(flush, 600);
@@ -258,6 +265,7 @@ async function flush() {
 }
 
 export function pushAll() {
+  if (VIEW_ONLY) return;
   for (const v of store.state.vehicles) enqueue(T.vehicles, vehicleToRow(v));
   for (const r of store.state.records) enqueue(T.records, recordToRow(r));
   for (const d of store.state.deals) enqueue(T.deals, dealToRow(d));
@@ -279,12 +287,14 @@ export async function syncNow({ quiet = false } = {}) {
       deals: new Set(remote.deals.map((x) => x.id)),
       quotes: new Set(remote.quotes.map((x) => x.id)),
     };
-    const missing = [
-      ...store.state.vehicles.filter((x) => !ids.vehicles.has(x.id)).map((x) => [T.vehicles, vehicleToRow(x)]),
-      ...store.state.records.filter((x) => !ids.records.has(x.id)).map((x) => [T.records, recordToRow(x)]),
-      ...store.state.deals.filter((x) => !ids.deals.has(x.id)).map((x) => [T.deals, dealToRow(x)]),
-      ...store.state.quotes.filter((x) => !ids.quotes.has(x.id)).map((x) => [T.quotes, quoteToRow(x)]),
-    ];
+    const missing = VIEW_ONLY
+      ? []
+      : [
+          ...store.state.vehicles.filter((x) => !ids.vehicles.has(x.id)).map((x) => [T.vehicles, vehicleToRow(x)]),
+          ...store.state.records.filter((x) => !ids.records.has(x.id)).map((x) => [T.records, recordToRow(x)]),
+          ...store.state.deals.filter((x) => !ids.deals.has(x.id)).map((x) => [T.deals, dealToRow(x)]),
+          ...store.state.quotes.filter((x) => !ids.quotes.has(x.id)).map((x) => [T.quotes, quoteToRow(x)]),
+        ];
     for (const [table, row] of missing) enqueue(table, row);
 
     setStatus({ state: 'ok', lastSync: new Date().toISOString(), error: '' });
@@ -304,6 +314,7 @@ export function startSync({ intervalMs = 30000 } = {}) {
   started = true;
 
   store.subscribe((state, change) => {
+    if (VIEW_ONLY) return;
     if (!change || change.type === 'remote') return;
     switch (change.type) {
       case 'vehicle':

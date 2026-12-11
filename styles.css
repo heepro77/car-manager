@@ -2211,3 +2211,56 @@ textarea.input {
     min-height: 100vh;
   }
 }
+
+/* ---------- 보기 전용 (공유 링크 ?view=1) ---------- */
+/* 상단에 작은 '보기 전용' 띠만 두고, 추가·수정·삭제 버튼은 화면에서 치웁니다. */
+
+body.view-only .app-shell {
+  padding-top: calc(26px + env(safe-area-inset-top));
+}
+
+.mode-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  max-width: 480px;
+  height: calc(26px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e3ebf7;
+  color: var(--navy);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  border-bottom: 1px solid var(--line-strong);
+  z-index: 35;
+}
+
+/* 채널 탭은 보기 전용에서 빠지므로 다섯 칸으로 나눕니다. */
+body.view-only .tabbar {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.view-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(241, 244, 249, 0.92);
+}
+
+.view-loading-box {
+  background: #fff;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 700;
+  padding: 16px 22px;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}

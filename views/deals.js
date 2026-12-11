@@ -17,6 +17,7 @@ import {
   stamp,
 } from '../ui.js';
 import { pageHead, statCard, badge } from '../components.js';
+import { canEdit } from '../mode.js';
 
 let ui = { tab: 'active' };
 
@@ -93,7 +94,7 @@ export function render() {
         ? list.map(dealCard).join('')
         : `<div class="card empty-state"><div class="empty-icon">💵</div>
             <div class="empty-title">${ui.tab === 'trash' ? '휴지통이 비었습니다' : '등록된 거래가 없습니다'}</div>
-            <div class="empty-desc">[+ 신규 등록]으로 매입·알선·위탁 거래를 적으면 하바와 이익이 자동 계산됩니다.</div></div>`
+            <div class="empty-desc">${canEdit() ? '[+ 신규 등록]으로 매입·알선·위탁 거래를 적으면 하바와 이익이 자동 계산됩니다.' : '아직 등록된 거래가 없습니다.'}</div></div>`
     }
   </div>`;
 }

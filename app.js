@@ -3,6 +3,8 @@
 import { store } from './store.js';
 import { startSync, onSyncStatus, syncStatus } from './sync.js';
 import { formatMoneyInput, closeSheet, isSheetOpen, toast } from './ui.js';
+import { VIEW_ONLY } from './mode.js';
+import { applyViewOnly, mountViewOnlyChrome, showViewOnlyLoading } from './readonly.js';
 import * as home from './views/home.js';
 import * as buy from './views/buy.js';
 import * as tax from './views/tax.js';
@@ -160,6 +162,11 @@ let lastPath = null;
 
 function render(scrollTop = true) {
   const { path, query } = parseHash();
+  // 보기 전용에는 채널 화면이 없습니다(홍보 상태는 이 기기에만 있는 값).
+  if (VIEW_ONLY && path.startsWith('/channels')) {
+    location.hash = '#/home';
+    return;
+  }
   const matched = matchRoute(path);
   const mod = matched ? matched.mod : home;
   const params = matched ? matched.params : {};
@@ -172,6 +179,7 @@ function render(scrollTop = true) {
   try {
     view.innerHTML = mod.render(merged);
     mod.mount?.(view, merged);
+    applyViewOnly(view);
   } catch (e) {
     view.innerHTML = `<div class="page-body"><div class="card empty-state">
       <div class="empty-icon">⚠️</div><div class="empty-title">화면을 그리지 못했습니다</div>
@@ -201,7 +209,14 @@ function paintSync(s) {
   if (s.state === 'offline' || s.state === 'error') {
     el.hidden = false;
     el.className = 'sync-badge warn';
-    el.textContent = s.state === 'offline' ? '오프라인 · 이 기기에 저장 중' : '동기화 오류 · 이 기기에 저장됨';
+    el.textContent =
+      s.state === 'offline'
+        ? VIEW_ONLY
+          ? '연결이 끊겨 불러온 목록만 보입니다'
+          : '오프라인 · 이 기기에 저장 중'
+        : VIEW_ONLY
+          ? '서버 목록을 불러오지 못했습니다'
+          : '동기화 오류 · 이 기기에 저장됨';
   } else if (s.state === 'syncing') {
     el.hidden = false;
     el.className = 'sync-badge';
@@ -212,6 +227,7 @@ function paintSync(s) {
 }
 
 function boot() {
+  mountViewOnlyChrome();
   render();
   window.addEventListener('hashchange', () => {
     if (renderedHash) scrollMemo.set(renderedHash, window.scrollY);
@@ -232,6 +248,7 @@ function boot() {
 
   onSyncStatus(paintSync);
   paintSync(syncStatus());
+  showViewOnlyLoading();
   startSync();
 
   // 금액 입력칸은 입력하는 동안 천단위 쉼표를 넣어 보여 줍니다.
