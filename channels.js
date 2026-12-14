@@ -157,7 +157,7 @@ export const CHANNEL_SEED = [
 
 /** 차량별 초기 게시 상태. 차량은 번호plate 로 찾습니다(기기마다 id 가 같지만 번호가 더 확실). */
 export const PROMO_SEED = [
-  // 포터Ⅱ 804저5831 (1,750만 원)
+  // 포터Ⅱ 804저5831 (1,690만 원)
   { plate: '804저5831', channelId: 'c-encar', status: 'posted', url: 'https://fem.encar.com/cars/detail/43146771', date: '', memo: '' },
   { plate: '804저5831', channelId: 'c-kb', status: 'posted', url: '', date: '', memo: '매물번호 30833758' },
   { plate: '804저5831', channelId: 'c-youtube', status: 'posted', url: 'https://www.youtube.com/shorts/8EGTh3dS2so', date: '', memo: '' },
@@ -166,7 +166,7 @@ export const PROMO_SEED = [
   { plate: '804저5831', channelId: 'c-cafe-bosscam', status: 'posted', url: '', date: '', memo: '중고 캠핑카 마켓 게시' },
   { plate: '804저5831', channelId: 'c-cafe-coed2', status: 'posted', url: 'https://cafe.naver.com/coed2/3516017', date: '', memo: '띠띠빵빵 게시' },
   { plate: '804저5831', channelId: 'c-tiktok', status: 'posted', url: 'https://www.tiktok.com/@heepro1234/video/7713776559823392006', date: '', memo: '' },
-  // 레인지로버 스포츠 53마1003 (1,590만 원)
+  // 레인지로버 스포츠 53마1003 (1,540만 원)
   { plate: '53마1003', channelId: 'c-encar', status: 'preparing', url: '', date: '', memo: 'parial 계정으로 진행 중' },
   { plate: '53마1003', channelId: 'c-youtube', status: 'posted', url: 'https://youtube.com/shorts/UATOKmtP8FY', date: '', memo: '' },
   { plate: '53마1003', channelId: 'c-blog', status: 'posted', url: 'https://blog.naver.com/heepro00/224496566335', date: '', memo: '' },

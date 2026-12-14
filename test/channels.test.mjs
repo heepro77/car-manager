@@ -66,11 +66,11 @@ test('차량별 요약: 레인지로버 6/14 완료 + 준비중 1', () => {
   assert.ok(encar.memo.includes('parial'));
 });
 
-test('차량별 요약: 91더4616 포터Ⅱ 7/14 완료', () => {
+test('차량별 요약: 91더4616 포터Ⅱ(판매완료) 7/14 완료', () => {
   const state = seedState();
   const newcar = state.vehicles.find((v) => v.plate === '91더4616');
   assert.ok(newcar, '91더4616 시드 차량');
-  assert.equal(newcar.status, 'on_sale');
+  assert.equal(newcar.status, 'sold');
   assert.equal(newcar.sale.price, 4900000);
   const s = summarizeVehicle(state.promotions, newcar.id, state.channels);
   assert.equal(s.total, 14);
@@ -95,12 +95,12 @@ test('차량별 요약: 91더4616 포터Ⅱ 7/14 완료', () => {
   assert.ok(youtube.memo.includes('v3'));
 });
 
-test('채널별 집계: 엔카는 3대 중 1대 게시·1대 준비중', () => {
+test('채널별 집계: 엔카는 2대 중 1대 게시·1대 준비중', () => {
   const state = seedState();
   const live = state.vehicles.filter((v) => v.status === 'on_sale');
   const rows = summarizeChannels(state.promotions, state.channels, live);
   const encar = rows.find((r) => r.channel.id === 'c-encar');
-  assert.equal(encar.total, 3);
+  assert.equal(encar.total, 2);
   assert.equal(encar.posted, 1);
   assert.equal(encar.preparing, 1);
   const youtube = rows.find((r) => r.channel.id === 'c-youtube');
@@ -124,11 +124,11 @@ test('시드에 적힌 게시물 주소가 그대로 들어감', () => {
   assert.equal(coed2.status, 'posted');
 });
 
-test('레인지로버 판매가 1,590만 원', () => {
+test('레인지로버 판매가 1,540만 원', () => {
   const state = seedState();
   const range = state.vehicles.find((v) => v.plate === '53마1003');
-  assert.equal(range.sale.price, 15900000);
-  assert.ok(range.sale.memo.includes('1,590만 원'));
+  assert.equal(range.sale.price, 15400000);
+  assert.ok(range.sale.memo.includes('1,540만 원'));
 });
 
 test('기존 기기 병합: 채널·게시 상태가 채워지고 1,650만 원이 1,590만 원으로 내려감', () => {
@@ -270,7 +270,7 @@ test('카페·당근 글: 번호·주행·가격·전시장·연락처가 들어
   assert.ok(text.includes('[판매] 현대 포터Ⅱ 카고 1톤 슈퍼캡 LPG 2025년식'), text);
   assert.ok(text.includes('차량번호 804저5831'));
   assert.ok(text.includes('주행 15,186km'));
-  assert.ok(text.includes('판매가 1,750만 원'));
+  assert.ok(text.includes('판매가 1,690만 원'));
   assert.ok(text.includes('전시장 서울 신월동 중고차 매매단지'));
   assert.ok(text.includes('문의 010-4827-2228'));
 });
@@ -281,7 +281,7 @@ test('SNS 캡션: 쉼표·느낌표 없음', () => {
   assert.ok(!text.includes(','), text);
   assert.ok(!text.includes('!'), text);
   assert.ok(!text.includes('，'));
-  assert.ok(text.includes('1590만원'), text);
+  assert.ok(text.includes('1540만원'), text);
   assert.ok(text.includes('문의 010-4827-2228'));
   assert.ok(text.includes('#중고차'));
 });
