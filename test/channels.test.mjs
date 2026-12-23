@@ -124,11 +124,11 @@ test('시드에 적힌 게시물 주소가 그대로 들어감', () => {
   assert.equal(coed2.status, 'posted');
 });
 
-test('레인지로버 판매가 1,540만 원', () => {
+test('레인지로버 판매가 1,490만 원', () => {
   const state = seedState();
   const range = state.vehicles.find((v) => v.plate === '53마1003');
-  assert.equal(range.sale.price, 15400000);
-  assert.ok(range.sale.memo.includes('1,540만 원'));
+  assert.equal(range.sale.price, 14900000);
+  assert.ok(range.sale.memo.includes('1,490만 원'));
 });
 
 test('기존 기기 병합: 채널·게시 상태가 채워지고 1,650만 원이 1,590만 원으로 내려감', () => {
@@ -281,7 +281,7 @@ test('SNS 캡션: 쉼표·느낌표 없음', () => {
   assert.ok(!text.includes(','), text);
   assert.ok(!text.includes('!'), text);
   assert.ok(!text.includes('，'));
-  assert.ok(text.includes('1540만원'), text);
+  assert.ok(text.includes('1490만원'), text);
   assert.ok(text.includes('문의 010-4827-2228'));
   assert.ok(text.includes('#중고차'));
 });
